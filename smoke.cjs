@@ -1,0 +1,73 @@
+// Optional end-to-end smoke test. Set CHROME_BIN to a Chromium executable.
+'use strict';
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const http = require('node:http');
+const {spawn} = require('node:child_process');
+const chrome = process.env.CHROME_BIN;
+if (!chrome) throw new Error('Set CHROME_BIN first.');
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'formline-smoke-'));
+const files = new Set(['index.html','app.js','training.js','style.css','manifest.webmanifest','icon.svg','icon-192.png','icon-512.png','sw.js']);
+const types = {'html':'text/html','js':'text/javascript','css':'text/css','svg':'image/svg+xml','png':'image/png','webmanifest':'application/manifest+json'};
+const server = http.createServer((req,res)=>{
+  const name = new URL(req.url, 'http://localhost').pathname.slice(1) || 'index.html';
+  if (!files.has(name)) return res.writeHead(404).end();
+  res.writeHead(200, {'Content-Type':types[name.split('.').pop()]});
+  res.end(fs.readFileSync(path.join(__dirname,name)));
+});
+const delay = ms=>new Promise(resolve=>setTimeout(resolve,ms));
+async function until(fn){
+ for(let i=0;i<80;i++){try{const v=await fn();if(v)return v;}catch{} await delay(100);}
+ throw new Error('Timed out waiting for browser condition');
+}
+(async()=>{
+ let child, socket;
+ try{
+  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+  const url='http://127.0.0.1:'+server.address().port;
+  child=spawn(chrome,['--headless=new','--disable-gpu','--no-first-run','--remote-debugging-port=0','--user-data-dir='+tmp,url],{stdio:'ignore',windowsHide:true});
+  const port=await until(()=>fs.readFileSync(path.join(tmp,'DevToolsActivePort'),'utf8').split('\n')[0]);
+  const page=await until(async()=> (await (await fetch('http://127.0.0.1:'+port+'/json/list')).json()).find(x=>x.type==='page'));
+  socket=new WebSocket(page.webSocketDebuggerUrl);
+  await new Promise((resolve,reject)=>{socket.addEventListener('open',resolve,{once:true});socket.addEventListener('error',reject,{once:true});});
+  let id=0;
+  async function call(method,params){
+   const ticket=++id;
+   return new Promise((resolve,reject)=>{
+    const timer=setTimeout(()=>{socket.removeEventListener('message',handler);reject(new Error('DevTools timeout'));},5000);
+    function handler({data}){ const msg=JSON.parse(data); if(msg.id!==ticket)return;clearTimeout(timer);socket.removeEventListener('message',handler);msg.error?reject(new Error(msg.error.message)):resolve(msg.result);}
+    socket.addEventListener('message',handler);
+    socket.send(JSON.stringify({id:ticket,method,params}));
+   });
+  }
+  const evaluate=async expression=>{
+   const result=await call('Runtime.evaluate',{expression,awaitPromise:true,returnByValue:true});
+   if(result.exceptionDetails)throw new Error(result.exceptionDetails.exception?.description||'Browser evaluation failed');
+   return result.result.value;
+  };
+  await until(()=>evaluate("document.querySelectorAll('#exercises article').length===5"));
+  assert.equal(await evaluate("document.querySelector('#workout-title').textContent"),'Workout A');
+  assert.equal(await evaluate("document.querySelector('[data-ex=squat]').click(); document.querySelector('#demo').open"),true);
+  await evaluate("document.querySelector('#demo').close(); document.querySelector('[name=squat0n]').value=10; document.querySelector('[name=squat0kg]').value=8; document.querySelector('#workout').requestSubmit()");
+  await until(()=>evaluate("document.querySelector('#workout-title').textContent==='Workout B'"));
+  await evaluate("location.hash='progress'");
+  await until(()=>evaluate("!document.querySelector('#progress').hidden"));
+  await evaluate("document.querySelector('[name=weight]').value=79.2; document.querySelector('[name=waist]').value=86.4; document.querySelector('#measure').requestSubmit()");
+  assert.match(await evaluate("document.querySelector('#trend-summary').textContent"),/79\.2/);
+  assert.match(await evaluate("document.querySelector('#history').textContent"),/10 reps at 8 kg/);
+  await until(()=>evaluate("!!navigator.serviceWorker.controller"));
+  await call('Network.enable',{});
+  await call('Network.emulateNetworkConditions',{offline:true,latency:0,downloadThroughput:0,uploadThroughput:0});
+  await call('Page.reload',{});
+  await until(()=>evaluate("document.querySelector('#trend-summary')?.textContent.includes('79.2')"));
+  console.log('Chromium smoke passed: exercise dialog, set log, A/B rotation, measurements and offline reload.');
+ } finally {
+  socket?.close();
+  if(child && child.exitCode===null){child.kill();await Promise.race([new Promise(resolve=>child.once('exit',resolve)),delay(2500)]);}
+  server.close();
+  const rel=path.relative(fs.realpathSync(os.tmpdir()),fs.realpathSync(tmp));
+  if(rel.startsWith('formline-smoke-') && !rel.includes(path.sep)) fs.rmSync(tmp,{recursive:true,force:true,maxRetries:4,retryDelay:100});
+ }
+})().catch(error=>{console.error(error);process.exitCode=1;});
