@@ -1,21 +1,187 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#161023"><title>Formline — Strength journal</title><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="style.css"><script src="training.js" defer></script><script src="app.js" defer></script></head>
-<body><div class="shell">
-<header><a class="brand" href="#today"><span class="mark">↗</span><span>Formline<small>STRENGTH JOURNAL</small></span></a><nav aria-label="Sections"><button data-tab="today">Train</button><button data-tab="progress">Progress</button><button data-tab="settings">Settings</button></nav></header>
-<main>
-<section id="today" class="view">
-<div class="hero"><div><p class="kicker">YOUR TRAINING PLAN</p><h1>Build strength.<br>Learn the lifts.</h1><p>Alternate two full-body sessions, with a rest day between them. Progress at your pace.</p><button id="jump" class="accent">Go to workout <span aria-hidden="true">↓</span></button></div><div class="orbit" aria-hidden="true"><i></i><i></i><i></i><span>↗</span></div></div>
-<div class="quick"><div><small>SESSIONS LOGGED</small><strong id="total">0</strong></div><div><small>NEXT WORKOUT</small><strong id="next"></strong></div><div><small>STARTING LOAD</small><strong>2–3 reps left</strong></div></div>
-<div class="section-head"><div><p class="kicker">FULL BODY · A / B</p><h2 id="workout-title" tabindex="-1">Workout</h2></div><div class="seg" role="group" aria-label="Choose workout"><button id="select-a">A</button><button id="select-b">B</button></div></div>
-<p class="muted">Warm up for 5–10 minutes. Start with one or two sets per exercise and rest roughly 1–2 minutes between sets. Use a longer rest if you need it.</p>
-<form id="workout"><div id="exercises"></div><button class="accent" type="submit">Save completed sets</button></form>
-<details><summary>How to get stronger over the next eight weeks</summary><ol><li>Weeks 1–2: practise two sessions weekly. Use light weights or body weight and stop each set with about three clean reps left.</li><li>Weeks 3–4: aim for two working sets per lift. Stay at two sessions or add a third nonconsecutive day if you recover well.</li><li>Weeks 5–8: when both sets hit the top of the rep range with controlled form and at least two reps left, try the smallest weight increase. Start again near the bottom of the range. Add time gradually for core work.</li></ol><p>Alternate A and B across weeks. If pain or fatigue changes your form, reduce the load or pause. The starter plan assumes a healthy adult. For pain, injuries or medical restrictions, get individualized guidance. <a href="https://pubmed.ncbi.nlm.nih.gov/41843416/">ACSM resistance training guidance</a></p></details>
-</section>
-<section id="progress" class="view" hidden><p class="kicker">TRAINING LOG</p><h1>Progress</h1><div class="two"><article class="panel"><h2>Body measurements</h2><form id="measure"><label>Date<input name="date" type="date" required></label><label>Weight in kg<input name="weight" type="number" min="1" max="700" step=".1" required placeholder="Enter your measured weight"></label><label>Waist in cm (optional)<input name="waist" type="number" min="1" max="400" step=".1"></label><button class="accent">Log measurement</button></form><p class="muted">Use similar conditions each time. Core training builds strength. Visible abs depend on several factors and vary from person to person.</p></article><article class="panel"><h2>Trend</h2><label>Metric<select id="metric"><option value="weight">Weight</option><option value="waist">Waist</option></select></label><canvas id="trend" height="190" aria-label="Body measurement trend" role="img"></canvas><p id="trend-summary" class="muted"></p><ul id="measurements" class="entries"></ul></article></div><article class="panel"><h2>Workout history</h2><div id="history"></div></article></section>
-<section id="settings" class="view" hidden><p class="kicker">YOUR PREFERENCES</p><h1>Settings</h1><div class="two"><article class="panel"><h2>Profile</h2><form id="profile"><label>Height in cm<input name="height" type="number" min="1" max="300" step=".1" required></label><label>Training focus<select name="goal"><option>Build strength</option><option>Improve consistency</option><option>Build muscle</option></select></label><button class="accent">Save profile</button></form><p class="muted">Height is prefilled at approximately 183 cm. The plan does not calculate a goal weight or calorie target.</p></article>
-<article class="panel"><h2>Workout reminders</h2><form id="reminders"><label>Local time<input type="time" name="time" required></label><fieldset><legend>Training days</legend><div id="days"></div></fieldset><button class="accent">Save schedule</button></form><p class="muted" id="notification-status"></p><div class="buttons"><button id="enable">Enable app alerts</button><button id="calendar">Export calendar reminders</button></div><p class="muted">App alerts need this page open. Import the calendar file and check your calendar’s notification settings for reminders when the app is closed.</p></article></div>
-<article class="panel"><h2>Local backup</h2><p class="muted">Your measurements and sessions stay in this browser. Keep a backup before changing devices or clearing site data.</p><div class="buttons"><button id="backup">Download backup</button><label class="file">Restore backup<input id="restore" type="file" accept="application/json,.json"></label></div></article></section>
-</main><footer>Formline · Your journal stays on this device.</footer></div>
-<dialog id="demo" aria-labelledby="demo-name" aria-describedby="cue alternative"><form method="dialog"><button class="close" aria-label="Close illustration">×</button></form><h2 id="demo-name"></h2><canvas id="pose" width="540" height="280" aria-label="Exercise movement illustration" role="img"></canvas><p id="cue"></p><p class="muted" id="alternative"></p><button id="animate" type="button">Pause animation</button></dialog>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#f4f6fa">
+  <title>Formline — Strength journal</title>
+  <link rel="icon" href="icon.svg">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="preload" href="inter.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css?v=2">
+  <script src="training.js?v=2" defer></script>
+  <script src="movement.js?v=2" defer></script>
+  <script src="app.js?v=2" defer></script>
+</head>
+<body>
+<svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="dumbbell" viewBox="0 0 24 24">
+    <g transform="rotate(-43 12 12)">
+      <rect x="3" y="5" width="4" height="14" rx="1.5"/><rect x="17" y="5" width="4" height="14" rx="1.5"/>
+      <path d="M7 12h10M1 10v4m22-4v4"/>
+    </g>
+  </symbol>
+  <symbol id="chart" viewBox="0 0 24 24"><path d="M4 20v-6m6 6V9m6 11v-9m5 9V4" stroke-width="2.6"/></symbol>
+  <symbol id="gear" viewBox="0 0 24 24">
+    <path d="M10 2h4l.7 2.6 1.9.8L19 4.1l2.9 3-1.3 2.3.8 1.9 1.6.5v3l-2.6.9-.7 1.7.8 2-2.9 2.4-2.3-1.3-1.6.5-.5 1.5h-3.1l-.6-2-2-.8-2 1.1L2.7 18l1.1-2.3-.7-2.1L1 13v-3l2.4-.7.8-1.9-1-2L6 3.1l2.3 1.2 1.1-.5Z" transform="translate(1 0.5) scale(.91)"/>
+    <circle cx="12" cy="12" r="3.3"/>
+  </symbol>
+  <symbol id="date-icon" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18"/></symbol>
+  <symbol id="timer" viewBox="0 0 24 24"><circle cx="12" cy="14" r="8"/><path d="M10 2h4m-2 0v3m7 3 1.5-1.5M12 14l3-4"/></symbol>
+  <symbol id="guide" viewBox="0 0 24 24"><path d="M12 6q-5-3-10-1v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></symbol>
+  <symbol id="chevron" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+  <symbol id="tick" viewBox="0 0 24 24"><path d="m5 12 4.5 4.5L19 7" stroke-width="2.6"/></symbol>
+  <symbol id="cross" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+  <symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="person" viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+  <symbol id="backup-icon" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 13h5l2 3h4l2-3h5M9 8h6"/></symbol>
+</svg>
+<header>
+  <div class="wrap mast">
+    <a class="brand" href="#today">
+      <svg width="32" height="30" viewBox="0 0 32 30" aria-hidden="true"><path fill="currentColor" d="M9 2h23l-3 6H6zM5 11h19l-3 6H11L6 28H0z"/></svg>
+      Formline
+    </a>
+    <nav aria-label="Sections">
+      <a href="#today" data-tab="today"><svg><use href="#dumbbell"/></svg>Train</a>
+      <a href="#progress" data-tab="progress"><svg><use href="#chart"/></svg>Progress</a>
+      <a href="#settings" data-tab="settings"><svg><use href="#gear"/></svg>Settings</a>
+    </nav>
+    <div class="date"><svg><use href="#date-icon"/></svg><time id="today-date"></time></div>
+  </div>
+</header>
+<main class="wrap">
+  <section id="today" class="view">
+    <div class="training">
+      <aside>
+        <div class="overview">
+          <svg class="lines" viewBox="0 0 380 180" preserveAspectRatio="none" aria-hidden="true">
+            <defs><path id="arc" d="M95 190C220 166 171 45 305 27S429-44 429-44"/></defs>
+            <use href="#arc" x="-48"/><use href="#arc" x="-36"/><use href="#arc" x="-24"/>
+            <use href="#arc" x="-12"/><use href="#arc"/><use href="#arc" x="12"/>
+            <use href="#arc" x="24"/><use href="#arc" x="36"/><use href="#arc" x="48"/>
+            <use href="#arc" x="60"/><use href="#arc" x="72"/><use href="#arc" x="84"/>
+            <use href="#arc" x="96"/><use href="#arc" x="108"/><use href="#arc" x="120"/>
+          </svg>
+          <div class="spread">
+            <div><p class="eyebrow">Today’s session</p><h1 id="workout-title">Workout A</h1></div>
+            <div class="switch" role="group" aria-label="Choose workout">
+              <button id="select-a" aria-label="Workout A">A</button>
+              <button id="select-b" aria-label="Workout B">B</button>
+            </div>
+          </div>
+          <div class="overview-meta">Full body <span>·</span> 5 exercises</div>
+          <div class="spread status">
+            <div><b id="count">0</b><span> / 10 sets</span></div>
+            <button class="rest" id="rest"><svg><use href="#timer"/></svg><span>Rest 1:30</span></button>
+          </div>
+          <div id="rail" role="progressbar" aria-label="Completed sets" aria-valuemin="0" aria-valuemax="10"></div>
+        </div>
+        <div class="side-note">
+          <h2>Session notes</h2>
+          <p>Warm up for 5–10 minutes. Keep two or three reps in reserve and rest for 1–2 minutes between sets.</p>
+          <span id="next"></span>
+        </div>
+      </aside>
+      <div>
+        <div class="spread section-title">
+          <h2>Exercises</h2>
+          <button class="link" id="show-plan"><svg><use href="#guide"/></svg>Training guide</button>
+        </div>
+        <form id="workout">
+          <div id="exercises"></div>
+          <button class="primary finish" type="submit"><svg><use href="#tick"/></svg>Finish workout</button>
+        </form>
+      </div>
+    </div>
+    <div id="rest-bar" hidden>
+      <svg><use href="#timer"/></svg><strong id="remaining"></strong>
+      <button id="extend">+15s</button><button id="stop-rest">Skip</button>
+    </div>
+  </section>
+  <section id="progress" class="view" hidden>
+    <div class="page-head spread"><h1>Progress</h1><button id="add-measure" class="primary"><svg><use href="#plus"/></svg>Measurement</button></div>
+    <div class="totals" id="totals"></div>
+    <div class="columns">
+      <article class="panel">
+        <h2><svg><use href="#chart"/></svg>Trends</h2>
+        <select id="metric" aria-label="Trend metric">
+          <optgroup label="Body measurements"><option value="weight">Weight</option><option value="waist">Waist</option></optgroup>
+          <optgroup id="strength" label="Best set per workout"></optgroup>
+        </select>
+        <div id="trend-summary"></div>
+        <canvas id="trend" height="190" role="img"></canvas>
+        <ul id="measurements"></ul>
+      </article>
+      <article class="panel">
+        <h2><svg><use href="#dumbbell"/></svg>Workout history</h2>
+        <div id="history"></div>
+      </article>
+    </div>
+  </section>
+  <section id="settings" class="view" hidden>
+    <div class="page-head"><h1>Settings</h1></div>
+    <div class="columns">
+      <div class="stack">
+        <article class="panel">
+          <h2><svg><use href="#person"/></svg>Profile</h2>
+          <form id="profile">
+            <label>Height (cm)<input name="height" type="number" min="1" max="300" step=".1" inputmode="decimal" required></label>
+            <label>Training focus<select name="goal"><option>Build strength</option><option>Improve consistency</option><option>Build muscle</option></select></label>
+            <button class="primary">Save profile</button>
+          </form>
+        </article>
+        <article class="panel">
+          <h2><svg><use href="#backup-icon"/></svg>Local backup</h2>
+          <p>Your journal stays in this browser. Back it up before switching devices or clearing site data.</p>
+          <div class="buttons"><button id="backup">Download backup</button><label class="file">Restore backup<input id="restore" type="file" accept="application/json,.json"></label></div>
+        </article>
+      </div>
+      <article class="panel">
+        <h2><svg><use href="#date-icon"/></svg>Workout reminders</h2>
+        <form id="reminders">
+          <fieldset><legend>Training days</legend><div id="days"></div></fieldset>
+          <label>Local time<input type="time" name="time" required></label>
+          <button class="primary">Save schedule</button>
+        </form>
+        <hr>
+        <h3 id="notification-status"></h3>
+        <p>App alerts work while this page is open. For reminders when it’s closed, import the calendar file and check your calendar’s alert settings.</p>
+        <div class="stack"><button id="enable"></button><button id="calendar">Export calendar reminders</button></div>
+      </article>
+    </div>
+  </section>
+</main>
+<dialog id="plan" aria-labelledby="plan-title">
+  <div class="spread"><h2 id="plan-title">Training guide</h2><form method="dialog"><button class="close" aria-label="Close guide"><svg><use href="#cross"/></svg></button></form></div>
+  <p>Alternate workouts A and B with a rest day between them. Warm up for 5–10 minutes and rest for 1–2 minutes between sets, or longer if needed.</p>
+  <h3>Logging a set</h3>
+  <p>Enter reps or seconds to count a set. Tap a previous result to reuse it, or tap the check to exclude a set. Use kg per dumbbell or the total machine load consistently. Leave kg blank for body weight.</p>
+  <h3>Weeks 1–2</h3><p>Practise twice a week with light weights or body weight. Start with one or two sets. Stop with about three clean reps left.</p>
+  <h3>Weeks 3–4</h3><p>Aim for two working sets per lift. Add a third nonconsecutive day if you recover well.</p>
+  <h3>Weeks 5–8</h3><p>When both sets reach the top of the range with controlled form and two reps left, try the smallest weight increase. Start again near the bottom of the range. Add time gradually for core work.</p>
+  <p>This plan assumes a healthy adult. Reduce the load or pause if pain or fatigue changes your form. Seek individual guidance for pain, injuries or medical restrictions.</p>
+  <a href="https://pubmed.ncbi.nlm.nih.gov/41843416/">ACSM resistance training guidance</a>
+</dialog>
+<dialog id="demo" aria-labelledby="demo-name" aria-describedby="cue alternative">
+  <div class="spread"><h2 id="demo-name"></h2><form method="dialog"><button class="close" aria-label="Close illustration"><svg><use href="#cross"/></svg></button></form></div>
+  <p id="demo-target"></p>
+  <div class="visual"><canvas id="pose" width="1080" height="560" aria-label="Exercise movement illustration" role="img"></canvas><button id="animate" type="button">Pause animation</button></div>
+  <h3>Form cues</h3><p id="cue"></p>
+  <h3>Alternative</h3><p id="alternative"></p>
+  <button class="link" id="view-trend"><svg><use href="#chart"/></svg>View progress</button>
+</dialog>
+<dialog id="measurement" aria-labelledby="measure-title">
+  <div class="spread"><h2 id="measure-title">Log measurement</h2><form method="dialog"><button class="close" aria-label="Close measurement"><svg><use href="#cross"/></svg></button></form></div>
+  <form id="measure">
+    <label>Date<input name="date" type="date" required></label>
+    <label>Weight (kg)<input name="weight" type="number" min="1" max="700" step=".1" required inputmode="decimal"></label>
+    <label>Waist (cm, optional)<input name="waist" type="number" min="1" max="400" step=".1" inputmode="decimal"></label>
+    <p>Measure under similar conditions each time.</p>
+    <button class="primary">Save measurement</button>
+  </form>
+</dialog>
 <div role="status" id="toast" hidden></div>
-</body></html>
+</body>
+</html>

@@ -4,6 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const files = new Map([
   ['index.html','text/html'], ['style.css','text/css'], ['training.js','text/javascript'],
+  ['movement.js','text/javascript'], ['inter.woff2','font/woff2'],
   ['app.js','text/javascript'], ['sw.js','text/javascript'], ['manifest.webmanifest','application/manifest+json'],
   ['icon.svg','image/svg+xml'], ['icon-192.png','image/png'], ['icon-512.png','image/png']
 ]);

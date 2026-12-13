@@ -9,8 +9,8 @@ const {spawn} = require('node:child_process');
 const chrome = process.env.CHROME_BIN;
 if (!chrome) throw new Error('Set CHROME_BIN first.');
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'formline-smoke-'));
-const files = new Set(['index.html','app.js','training.js','style.css','manifest.webmanifest','icon.svg','icon-192.png','icon-512.png','sw.js']);
-const types = {'html':'text/html','js':'text/javascript','css':'text/css','svg':'image/svg+xml','png':'image/png','webmanifest':'application/manifest+json'};
+const files = new Set(['index.html','app.js','movement.js','inter.woff2','training.js','style.css','manifest.webmanifest','icon.svg','icon-192.png','icon-512.png','sw.js']);
+const types = {'woff2':'font/woff2','html':'text/html','js':'text/javascript','css':'text/css','svg':'image/svg+xml','png':'image/png','webmanifest':'application/manifest+json'};
 const server = http.createServer((req,res)=>{
   const name = new URL(req.url, 'http://localhost').pathname.slice(1) || 'index.html';
   if (!files.has(name)) return res.writeHead(404).end();
@@ -48,12 +48,26 @@ async function until(fn){
    return result.result.value;
   };
   await until(()=>evaluate("document.querySelectorAll('#exercises article').length===5"));
+  await call('Emulation.setDeviceMetricsOverride',{width:375,height:812,deviceScaleFactor:2,mobile:true});
+  assert.equal(await evaluate("document.documentElement.scrollWidth<=innerWidth"),true);
   assert.equal(await evaluate("document.querySelector('#workout-title').textContent"),'Workout A');
+  assert.equal(await evaluate("document.querySelector('#rest').click(); document.querySelector('#remaining').textContent"),'Rest 1:30');
+  assert.equal(await evaluate("document.querySelector('#extend').click(); document.querySelector('#remaining').textContent"),'Rest 1:45');
+  await evaluate("document.querySelector('#stop-rest').click()");
   assert.equal(await evaluate("document.querySelector('[data-ex=squat]').click(); document.querySelector('#demo').open"),true);
   await evaluate("document.querySelector('#demo').close(); document.querySelector('[name=squat0n]').value=10; document.querySelector('[name=squat0kg]').value=8; document.querySelector('#workout').requestSubmit()");
   await until(()=>evaluate("document.querySelector('#workout-title').textContent==='Workout B'"));
+  await evaluate("document.querySelector('#select-a').click(); document.querySelector('.previous').click()");
+  assert.deepEqual(await evaluate("[document.querySelector('[name=squat0n]').value,document.querySelector('[name=squat0kg]').value,document.querySelector('#count').textContent]"),['10','8','1']);
+  assert.equal(await evaluate("document.querySelector('.check').click(); document.querySelector('#count').textContent"),'0');
+  await evaluate("document.querySelector('[data-ex=squat]').click(); document.querySelector('#view-trend').click()");
+  await until(()=>evaluate("document.querySelector('#trend-summary').textContent.includes('8 kg')"));
+  await evaluate("location.hash='settings'");
+  await until(()=>evaluate("!document.querySelector('#settings').hidden"));
+  assert.equal(await evaluate("document.documentElement.scrollWidth<=innerWidth"),true);
   await evaluate("location.hash='progress'");
   await until(()=>evaluate("!document.querySelector('#progress').hidden"));
+  assert.equal(await evaluate("document.querySelector('#add-measure').click(); document.querySelector('#measurement').open"),true);
   await evaluate("document.querySelector('[name=weight]').value=79.2; document.querySelector('[name=waist]').value=86.4; document.querySelector('#measure').requestSubmit()");
   assert.match(await evaluate("document.querySelector('#trend-summary').textContent"),/79\.2/);
   assert.match(await evaluate("document.querySelector('#history').textContent"),/10 reps at 8 kg/);
@@ -62,7 +76,8 @@ async function until(fn){
   await call('Network.emulateNetworkConditions',{offline:true,latency:0,downloadThroughput:0,uploadThroughput:0});
   await call('Page.reload',{});
   await until(()=>evaluate("document.querySelector('#trend-summary')?.textContent.includes('79.2')"));
-  console.log('Chromium smoke passed: exercise dialog, set log, A/B rotation, measurements and offline reload.');
+  assert.equal(await evaluate("document.querySelectorAll('#exercises canvas').length"),5);
+  console.log('Chromium smoke passed: mobile layout, timer, exercise dialog, set log, A/B rotation, previous sets, trends, measurements and offline reload.');
  } finally {
   socket?.close();
   if(child && child.exitCode===null){child.kill();await Promise.race([new Promise(resolve=>child.once('exit',resolve)),delay(2500)]);}
