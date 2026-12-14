@@ -47,21 +47,37 @@ async function until(fn){
    if(result.exceptionDetails)throw new Error(result.exceptionDetails.exception?.description||'Browser evaluation failed');
    return result.result.value;
   };
+  const oldJournal={
+    height:183,goal:'Build strength',days:[1,3,5],time:'18:00',
+    sessions:[{type:'B',date:'2026-01-01',sets:[{id:'step',amount:9,kg:8}]}],
+    measurements:[]
+  };
   await until(()=>evaluate("document.querySelectorAll('#exercises article').length===5"));
+  await evaluate("localStorage.setItem('formline-v1',"+JSON.stringify(JSON.stringify(oldJournal))+");");
+  await call('Page.reload',{});
+  await until(()=>evaluate("state.sessions[0]?.sets[0]?.id==='step' && document.querySelectorAll('#exercises article').length===5"));
   await call('Emulation.setDeviceMetricsOverride',{width:375,height:812,deviceScaleFactor:2,mobile:true});
   assert.equal(await evaluate("document.documentElement.scrollWidth<=innerWidth"),true);
-  assert.equal(await evaluate("document.querySelector('#workout-title').textContent"),'Workout A');
+  assert.match(await evaluate("document.querySelector('#start-session').textContent"),/Workout A/);
+  assert.equal(await evaluate("document.querySelector('#session-panel').hidden"),true);
+  await evaluate("document.querySelector('#start-session').click()");
+  assert.equal(await evaluate("document.querySelector('#session-panel').hidden"),false);
+  assert.equal(await evaluate("document.querySelectorAll('#workout input[name$=kg]').length"),0);
   assert.equal(await evaluate("document.querySelector('#rest').click(); document.querySelector('#remaining').textContent"),'Rest 1:30');
   assert.equal(await evaluate("document.querySelector('#extend').click(); document.querySelector('#remaining').textContent"),'Rest 1:45');
   await evaluate("document.querySelector('#stop-rest').click()");
-  assert.equal(await evaluate("document.querySelector('[data-ex=squat]').click(); document.querySelector('#demo').open"),true);
-  await evaluate("document.querySelector('#demo').close(); document.querySelector('[name=squat0n]').value=10; document.querySelector('[name=squat0kg]').value=8; document.querySelector('#workout').requestSubmit()");
-  await until(()=>evaluate("document.querySelector('#workout-title').textContent==='Workout B'"));
-  await evaluate("document.querySelector('#select-a').click(); document.querySelector('.previous').click()");
-  assert.deepEqual(await evaluate("[document.querySelector('[name=squat0n]').value,document.querySelector('[name=squat0kg]').value,document.querySelector('#count').textContent]"),['10','8','1']);
+  assert.equal(await evaluate("document.querySelector('[data-ex=air-squat]').click(); document.querySelector('#demo').open"),true);
+  await evaluate("document.querySelector('#demo').close(); document.querySelector('[name=air-squat0n]').value=10; document.querySelector('.check').click()");
+  assert.equal(await evaluate("document.querySelector('#count').textContent"),'1');
+  await evaluate("document.querySelector('#workout').requestSubmit()");
+  await until(()=>evaluate("document.querySelector('#workout-title').textContent==='Workout logged'"));
+  assert.match(await evaluate("document.querySelector('#start-session').textContent"),/Workout B/);
+  await evaluate("document.querySelector('#select-a').click(); document.querySelector('#start-session').click(); document.querySelector('.previous').click()");
+  assert.deepEqual(await evaluate("[document.querySelector('[name=air-squat0n]').value,document.querySelector('#count').textContent]"),['10','0']);
+  assert.equal(await evaluate("document.querySelector('.check').click(); document.querySelector('#count').textContent"),'1');
   assert.equal(await evaluate("document.querySelector('.check').click(); document.querySelector('#count').textContent"),'0');
-  await evaluate("document.querySelector('[data-ex=squat]').click(); document.querySelector('#view-trend').click()");
-  await until(()=>evaluate("document.querySelector('#trend-summary').textContent.includes('8 kg')"));
+  await evaluate("document.querySelector('[data-ex=air-squat]').click(); document.querySelector('#view-trend').click()");
+  await until(()=>evaluate("document.querySelector('#trend-summary').textContent.includes('10 reps')"));
   await evaluate("location.hash='settings'");
   await until(()=>evaluate("!document.querySelector('#settings').hidden"));
   assert.equal(await evaluate("document.documentElement.scrollWidth<=innerWidth"),true);
@@ -70,14 +86,15 @@ async function until(fn){
   assert.equal(await evaluate("document.querySelector('#add-measure').click(); document.querySelector('#measurement').open"),true);
   await evaluate("document.querySelector('[name=weight]').value=79.2; document.querySelector('[name=waist]').value=86.4; document.querySelector('#measure').requestSubmit()");
   assert.match(await evaluate("document.querySelector('#trend-summary').textContent"),/79\.2/);
-  assert.match(await evaluate("document.querySelector('#history').textContent"),/10 reps at 8 kg/);
+  assert.match(await evaluate("document.querySelector('#history').textContent"),/10 reps/);
+  assert.match(await evaluate("document.querySelector('#history').textContent"),/Low step-up.*9 reps at 8 kg/s);
   await until(()=>evaluate("!!navigator.serviceWorker.controller"));
   await call('Network.enable',{});
   await call('Network.emulateNetworkConditions',{offline:true,latency:0,downloadThroughput:0,uploadThroughput:0});
   await call('Page.reload',{});
   await until(()=>evaluate("document.querySelector('#trend-summary')?.textContent.includes('79.2')"));
   assert.equal(await evaluate("document.querySelectorAll('#exercises canvas').length"),5);
-  console.log('Chromium smoke passed: mobile layout, timer, exercise dialog, set log, A/B rotation, previous sets, trends, measurements and offline reload.');
+  console.log('Chromium smoke passed: daily start, equipment-free sets, completion, A/B rotation, exercise guides, progress and offline reload.');
  } finally {
   socket?.close();
   if(child && child.exitCode===null){child.kill();await Promise.race([new Promise(resolve=>child.once('exit',resolve)),delay(2500)]);}

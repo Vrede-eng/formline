@@ -11,7 +11,7 @@ const number=(v,min,max)=>typeof v==='number'&&Number.isFinite(v)&&v>=min&&v<=ma
 function valid(data){
  return !!data&&number(data.height,1,300)&&goals.includes(data.goal)&&Array.isArray(data.days)&&data.days.length<=7&&data.days.every(d=>Number.isInteger(d)&&d>=0&&d<=6)&&validTime(data.time)&&
  Array.isArray(data.measurements)&&data.measurements.every(m=>m&&validDate(m.date)&&number(m.weight,1,700)&&(m.waist===null||number(m.waist,1,400)))&&
- Array.isArray(data.sessions)&&data.sessions.every(s=>s&&validDate(s.date)&&Object.hasOwn(PLAN,s.type)&&Array.isArray(s.sets)&&s.sets.length>0&&s.sets.every(set=>set&&PLAN[s.type].some(ex=>ex[0]===set.id)&&number(set.amount,1,600)&&Number.isInteger(set.amount)&&number(set.kg,0,600)));
+ Array.isArray(data.sessions)&&data.sessions.every(s=>s&&validDate(s.date)&&Object.hasOwn(PLAN,s.type)&&Array.isArray(s.sets)&&s.sets.length>0&&s.sets.every(set=>set&&exercisesFor(s.type).some(ex=>ex[0]===set.id)&&number(set.amount,1,600)&&Number.isInteger(set.amount)&&number(set.kg,0,600)));
 }
 function readJournal(){
  const raw=localStorage.getItem(KEY);
@@ -22,7 +22,7 @@ function readJournal(){
 }
 let state=empty();
 try{state=readJournal()}catch{}
-let type=plannedType(state.sessions), toastTimer;
+let type=plannedType(state.sessions), toastTimer, activeSession=false;
 function toast(message){
   const notice=$('toast');
   (document.querySelector('dialog[open]')||document.body).append(notice);
@@ -39,7 +39,7 @@ function save(update){
   localStorage.setItem(KEY,JSON.stringify(next));state=next;return true;
  }catch{toast('Could not save to this browser. Your previous data is unchanged.');return false}
 }
-const exercises = Object.values(PLAN).flat();
+const exercises = ['A','B'].flatMap(exercisesFor);
 const icon = name => '<svg aria-hidden="true"><use href="#'+name+'"/></svg>';
 const target = ([,,range,,,kind]) => kind==='hold'?range:range.replace(/^(\S+)/,'$1 reps');
 const fmtDate = (date, year=false) => new Date(date+'T12:00:00').toLocaleDateString('en-AU', {
@@ -48,8 +48,28 @@ const fmtDate = (date, year=false) => new Date(date+'T12:00:00').toLocaleDateStr
 function showDate(){
   $('today-date').textContent=new Date().toLocaleDateString('en-AU',{weekday:'short',month:'short',day:'numeric'});
 }
+function updateDaily(){
+  const daily=trainingDay(state);
+  $('session-panel').hidden=!activeSession;
+  $('start-session').hidden=activeSession;
+  $('rest').hidden=!activeSession;
+  $('day-label').textContent=activeSession?'In progress':'Today’s plan';
+  const normal=activeSession||daily.status==='train'||daily.status==='unscheduled';
+  const allExercisesLogged=daily.finished&&new Set(daily.finished.sets.map(set=>set.id)).size>=5;
+  $('workout-title').textContent=normal?'Workout '+type:daily.status==='complete'
+    ? allExercisesLogged?'Workout complete':'Workout logged'
+    : 'Rest day';
+  $('day-description').textContent=activeSession||daily.status==='train'
+    ? 'Full body · No equipment · 5 exercises'
+    : daily.status==='complete'
+      ? 'Workout '+daily.finished.type+' logged today'
+      : daily.status==='rest'?'Next scheduled session: '+fmtDate(daily.nextDate)
+        :'Choose training days in Settings for a daily plan.';
+  $('start-session').textContent=daily.status==='rest'?'Train anyway · Workout '+type:daily.status==='complete'?'Log another · Workout '+type:'Start Workout '+type;
+  for(const variant of ['A','B'])$('select-'+variant.toLowerCase()).setAttribute('aria-pressed',String(type===variant));
+}
 showDate();
-window.addEventListener('focus',showDate);
+window.addEventListener('focus',()=>{showDate();updateDaily()});
 
 function route(){
   const known=['today','progress','settings'];
@@ -84,13 +104,12 @@ function setRow(ex,i,previous){
 function workout(){
   stopRest();
   $('next').textContent='After this session · Workout '+(type==='A'?'B':'A');
-  $('workout-title').textContent='Workout '+type;
-  for(const variant of ['A','B'])$('select-'+variant.toLowerCase()).setAttribute('aria-pressed',String(type===variant));
+  updateDaily();
   $('exercises').innerHTML=PLAN[type].map(ex=>{
     const [id,name,,,,kind]=ex;
     const previous=lastSets(id);
     return '<article class="lift '+kind+'"><h3><button type="button" data-ex="'+id+'" aria-label="Show form for '+name+'">'+
-      '<canvas aria-hidden="true" width="192" height="192"></canvas><span>'+name+'<small>2 sets · '+target(ex)+'</small></span>'+icon('chevron')+
+      '<canvas aria-hidden="true" width="192" height="192"></canvas><span>'+name+'<small>2 sets · '+target(ex)+'</small><small class="lift-status" hidden></small></span>'+icon('chevron')+
       '</button></h3><div class="set-head" aria-hidden="true"><span>Set</span><span>Previous</span>'+(kind==='kg'?'<span>Kg</span>':'')+
       '<span>'+(kind==='hold'?'Sec':'Reps')+'</span>'+icon('tick')+'</div>'+
       [0,1].map(i=>setRow(ex,i,previous[i])).join('')+'</article>';
@@ -106,7 +125,7 @@ function workout(){
       const check=row.querySelector('.check');
       const reuse=row.querySelector('.previous');
       row.oninput=()=>{
-        row.classList.remove('excluded');
+        row.classList.remove('confirmed');
         updateSets();
       };
       if(reuse)reuse.onclick=()=>{
@@ -120,7 +139,7 @@ function workout(){
           if(!amount.value)toast('Enter '+(ex[5]==='hold'?'seconds':'reps')+' to count this set.');
           return;
         }
-        row.classList.toggle('excluded');
+        row.classList.toggle('confirmed');
         updateSets();
       };
     });
@@ -133,7 +152,7 @@ function updateSets(){
   let count=0;
   $('exercises').querySelectorAll('.set').forEach(row=>{
     const amount=row.querySelector('[name$="n"]');
-    const done=!!amount.value&&!row.querySelector(':invalid')&&!row.classList.contains('excluded');
+    const done=!!amount.value&&!row.querySelector(':invalid')&&row.classList.contains('confirmed');
     row.classList.toggle('done',done);
     row.querySelector('.check').setAttribute('aria-pressed',String(done));
     if(done)count++;
@@ -141,6 +160,12 @@ function updateSets(){
   $('count').textContent=count;
   $('rail').setAttribute('aria-valuenow',count);
   [...$('rail').children].forEach((part,i)=>part.classList.toggle('filled',i<count));
+  $('exercises').querySelectorAll('article').forEach(article=>{
+    const label=article.querySelector('.lift-status');
+    const count=article.querySelectorAll('.done').length;
+    label.hidden=!count;
+    label.textContent=count===2?'✓ Exercise complete':count+' of 2 sets checked';
+  });
 }
 function select(variant){
   if(type===variant)return;
@@ -150,20 +175,28 @@ function select(variant){
 }
 $('select-a').onclick=()=>select('A');
 $('select-b').onclick=()=>select('B');
+$('start-session').onclick=()=>{
+  activeSession=true;
+  updateDaily();
+  $('session-panel').scrollIntoView({block:'start'});
+};
 $('workout').onsubmit=event=>{
   event.preventDefault();
   const data=new FormData(event.target), sets=[];
   for(const [id] of PLAN[type])for(let i=0;i<2;i++){
     const amount=event.target.elements[id+i+'n'];
-    if(amount.closest('.excluded'))continue;
+    if(!amount.closest('.set').classList.contains('done'))continue;
     const kg=data.get(id+i+'kg');
     if(!amount.value&&kg){amount.focus();toast('Enter reps or clear the weight for that set.');return}
     if(amount.value)sets.push({id,amount:Number(amount.value),kg:Number(kg)||0});
   }
-  if(!sets.length){toast('Log at least one completed set.');return}
+  if(!sets.length){toast('Tap the check next to at least one completed set first.');return}
+  if([...event.target.querySelectorAll('.set:not(.done) [name$="n"]')].some(input=>input.value)
+    &&!confirm('Save the checked sets? Unchecked entries will be left out.'))return;
   if(save(current=>({...current,sessions:[...current.sessions,{type,date:dateKey(),sets}]}))){
     toast('Workout '+type+' saved · '+sets.length+(sets.length===1?' set':' sets'));
     type=plannedType(state.sessions);
+    activeSession=false;
     workout();
     window.scrollTo(0,0);
   }
@@ -255,7 +288,7 @@ function progress(){
     const summary=document.createElement('summary');
     summary.innerHTML='<b>Workout '+s.type+'</b><span>'+fmtDate(s.date,true)+' · '+s.sets.length+(s.sets.length===1?' set':' sets')+'</span>'+icon('chevron');
     item.append(summary);
-    for(const ex of PLAN[s.type]){
+    for(const ex of exercisesFor(s.type)){
       const sets=s.sets.filter(x=>x.id===ex[0]);
       if(!sets.length)continue;
       const p=document.createElement('p');
@@ -359,7 +392,7 @@ function schedule(){
  const data=new FormData($('reminders'));
  return {days:data.getAll('day').map(Number),time:data.get('time')};
 }
-$('reminders').onsubmit=e=>{e.preventDefault();if(save(current=>({...current,...schedule()}))){toast('Schedule saved.');alertWhenDue()}};
+$('reminders').onsubmit=e=>{e.preventDefault();if(save(current=>({...current,...schedule()}))){updateDaily();toast('Schedule saved.');alertWhenDue()}};
 function download(data,type,name){
  const url=URL.createObjectURL(new Blob([data],{type}));const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),3000);
 }
@@ -388,12 +421,12 @@ async function alertWhenDue(){
  const now=new Date(),today=dateKey(now);
  try{
   const current=readJournal();
-  if(!alertDue(current,now,localStorage.getItem(LAST_ALERT)))return;
+  if(trainingDay(current,now).status==='complete'||!alertDue(current,now,localStorage.getItem(LAST_ALERT)))return;
   localStorage.setItem(LAST_ALERT,today+'T'+current.time);
  }catch{return}
  const title='Time for Formline',options={body:'Open your next strength session and log the sets you finish.',tag:'formline-workout-'+today,icon:'icon.svg'};
  try{const registration=await navigator.serviceWorker?.getRegistration();if(registration)await registration.showNotification(title,options);else new Notification(title,options)}catch{toast(options.body)}
 }
 workout();settings();route();
-if('serviceWorker'in navigator&&isSecureContext)navigator.serviceWorker.register('./sw.js?v=2').catch(()=>{});
-setInterval(alertWhenDue,30000);window.addEventListener('focus',()=>{alertStatus();alertWhenDue()});alertWhenDue();
+if('serviceWorker'in navigator&&isSecureContext)navigator.serviceWorker.register('./sw.js?v=3').catch(()=>{});
+setInterval(()=>{showDate();updateDaily();alertWhenDue()},30000);window.addEventListener('focus',()=>{alertStatus();alertWhenDue()});alertWhenDue();

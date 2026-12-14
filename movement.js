@@ -57,7 +57,7 @@ function drawMovement(canvas,exercise,t,thumbnail=false){
     bar([290,23],hand,1.5,'#859ab9');bar([275,23],[305,23],3,mid);
     bar([229,210],[293,210],5,mid);bar([261,213],[261,249],4,'#7b93b8');
   }
-  if(id==='step') {
+  if(id==='step'||id==='rev-lunge') {
     leg(...support[0].slice(0,3),true);
     shoe(support[0][2],1);
   }else if(id==='row')bar(...support[0],5.5,'#b17659');

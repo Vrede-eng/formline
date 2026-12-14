@@ -2,7 +2,7 @@
 
 A private, installable strength journal inspired by Salita's portrait-first layout, local progress and offline use. Formline is a separate app built with vanilla HTML, CSS and JavaScript.
 
-- Two alternating full-body routines and eight weeks of progression guidance for a healthy adult beginner.
+- Two alternating equipment-free full-body routines and eight weeks of progression guidance for a healthy adult beginner. The day view follows your saved training days and advances to the other routine after you log a session.
 - Ten interactive exercise illustrations, a movement cue and an equipment alternative for each exercise.
 - Set logging, previous loads, workout history, height, weight and optional waist measurements.
 - Browser alerts while the app is open. Export a recurring calendar file and import it as a separate workout calendar for reminders while the app is closed. Remove old recurring events before importing a changed schedule. Verify that your calendar app imported the alert. Service workers alone cannot reliably deliver scheduled local notifications with the app closed.

@@ -9,10 +9,10 @@
   <link rel="apple-touch-icon" href="icon-192.png">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="preload" href="inter.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=2">
-  <script src="training.js?v=2" defer></script>
-  <script src="movement.js?v=2" defer></script>
-  <script src="app.js?v=2" defer></script>
+  <link rel="stylesheet" href="style.css?v=3">
+  <script src="training.js?v=3" defer></script>
+  <script src="movement.js?v=3" defer></script>
+  <script src="app.js?v=3" defer></script>
 </head>
 <body>
 <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -65,13 +65,14 @@
             <use href="#arc" x="96"/><use href="#arc" x="108"/><use href="#arc" x="120"/>
           </svg>
           <div class="spread">
-            <div><p class="eyebrow">Today’s session</p><h1 id="workout-title">Workout A</h1></div>
+            <div><p class="eyebrow" id="day-label">Today’s session</p><h1 id="workout-title">Workout A</h1></div>
             <div class="switch" role="group" aria-label="Choose workout">
               <button id="select-a" aria-label="Workout A">A</button>
               <button id="select-b" aria-label="Workout B">B</button>
             </div>
           </div>
-          <div class="overview-meta">Full body <span>·</span> 5 exercises</div>
+          <div class="overview-meta" id="day-description">Full body · No equipment</div>
+          <button class="primary" id="start-session" type="button">Start workout</button>
           <div class="spread status">
             <div><b id="count">0</b><span> / 10 sets</span></div>
             <button class="rest" id="rest"><svg><use href="#timer"/></svg><span>Rest 1:30</span></button>
@@ -84,11 +85,12 @@
           <span id="next"></span>
         </div>
       </aside>
-      <div>
+      <div id="session-panel" hidden>
         <div class="spread section-title">
           <h2>Exercises</h2>
           <button class="link" id="show-plan"><svg><use href="#guide"/></svg>Training guide</button>
         </div>
+        <p class="muted">Enter your reps or hold time, then tap the check beside each completed set.</p>
         <form id="workout">
           <div id="exercises"></div>
           <button class="primary finish" type="submit"><svg><use href="#tick"/></svg>Finish workout</button>
@@ -157,10 +159,10 @@
   <div class="spread"><h2 id="plan-title">Training guide</h2><form method="dialog"><button class="close" aria-label="Close guide"><svg><use href="#cross"/></svg></button></form></div>
   <p>Alternate workouts A and B with a rest day between them. Warm up for 5–10 minutes and rest for 1–2 minutes between sets, or longer if needed.</p>
   <h3>Logging a set</h3>
-  <p>Enter reps or seconds to count a set. Tap a previous result to reuse it, or tap the check to exclude a set. Use kg per dumbbell or the total machine load consistently. Leave kg blank for body weight.</p>
-  <h3>Weeks 1–2</h3><p>Practise twice a week with light weights or body weight. Start with one or two sets. Stop with about three clean reps left.</p>
+  <p>Start the day’s workout, then tap an exercise for its form guide. Enter reps or seconds and tap the check when you finish a set. Tap a previous result to reuse it. Finish the workout to save the checked sets.</p>
+  <h3>Weeks 1–2</h3><p>Practise twice a week with body weight. Start with one or two sets. Stop with about three clean reps left.</p>
   <h3>Weeks 3–4</h3><p>Aim for two working sets per lift. Add a third nonconsecutive day if you recover well.</p>
-  <h3>Weeks 5–8</h3><p>When both sets reach the top of the range with controlled form and two reps left, try the smallest weight increase. Start again near the bottom of the range. Add time gradually for core work.</p>
+  <h3>Weeks 5–8</h3><p>When both sets reach the top of the range with controlled form and two reps left, use a slower lowering phase or a slightly harder variation. Start again near the bottom of the range. Add hold time gradually. Prone raises train the upper back and shoulders lightly. Stronger pulling work is a future option if you get access to a secure pull-up bar or suitable resistance.</p>
   <p>This plan assumes a healthy adult. Reduce the load or pause if pain or fatigue changes your form. Seek individual guidance for pain, injuries or medical restrictions.</p>
   <a href="https://pubmed.ncbi.nlm.nih.gov/41843416/">ACSM resistance training guidance</a>
 </dialog>
