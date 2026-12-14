@@ -39,7 +39,7 @@ function save(update){
   localStorage.setItem(KEY,JSON.stringify(next));state=next;return true;
  }catch{toast('Could not save to this browser. Your previous data is unchanged.');return false}
 }
-const exercises = ['A','B'].flatMap(exercisesFor);
+const exercises = ['A','B','C','D'].flatMap(exercisesFor);
 const icon = name => '<svg aria-hidden="true"><use href="#'+name+'"/></svg>';
 const target = ([,,range,,,kind]) => kind==='hold'?range:range.replace(/^(\S+)/,'$1 reps');
 const fmtDate = (date, year=false) => new Date(date+'T12:00:00').toLocaleDateString('en-AU', {
@@ -48,7 +48,34 @@ const fmtDate = (date, year=false) => new Date(date+'T12:00:00').toLocaleDateStr
 function showDate(){
   $('today-date').textContent=new Date().toLocaleDateString('en-AU',{weekday:'short',month:'short',day:'numeric'});
 }
+function showCycle(){
+ const now=new Date(), today=dateKey(now), first=new Date(now);
+ first.setHours(12,0,0,0);first.setDate(first.getDate()-(first.getDay()+6)%7);
+ const grid=$('cycle-grid'), signature=JSON.stringify([today,state.days,state.sessions.map(s=>[s.date,s.type])]);
+ if(grid.plan===signature)return;
+ grid.plan=signature;grid.replaceChildren();
+ let next='ABCD'.indexOf(plannedType(state.sessions));
+ for(let i=0;i<14;i++){
+  const d=new Date(first);d.setDate(first.getDate()+i);
+  const key=dateKey(d), past=key<today,done=state.sessions.findLast(s=>s.date===key);
+  if(i%7===0){
+   const title=document.createElement('strong');title.textContent=(i?'Next week':'This week')+' · '+d.toLocaleDateString('en-AU',{day:'numeric',month:'short'});grid.append(title);
+  }
+  let choice=done?.type;
+  if(!choice&&state.days.includes(d.getDay())&&!past)choice='ABCD'[next++%4];
+  const missed=!choice&&past&&state.days.includes(d.getDay());
+  if(!choice)choice=state.days.includes((d.getDay()+6)%7)&&d.getDay()!==6?'stretch':'rest';
+  const btn=document.createElement('button');
+  btn.type='button';btn.dataset.schedule=choice;
+  const label=missed?'Missed':choice==='stretch'?'Stretch':choice==='rest'?'Rest':(done?'✓ ':'')+choice;
+  btn.textContent=(key===today?'Today':days[d.getDay()]+' '+d.getDate())+'\n'+label;
+  btn.disabled=!!missed;
+  btn.className=('ABCD'.includes(choice)?'lift-day ':'')+(key===today?'current':'');
+  grid.append(btn);
+ }
+}
 function updateDaily(){
+  showCycle();
   const daily=trainingDay(state);
   $('session-panel').hidden=!activeSession;
   $('start-session').hidden=activeSession;
@@ -60,13 +87,13 @@ function updateDaily(){
     ? allExercisesLogged?'Workout complete':'Workout logged'
     : 'Rest day';
   $('day-description').textContent=activeSession||daily.status==='train'
-    ? 'Full body · No equipment · 5 exercises'
+    ? 'Full body · 5 exercises · C and D may use a light backpack'
     : daily.status==='complete'
       ? 'Workout '+daily.finished.type+' logged today'
       : daily.status==='rest'?'Next scheduled session: '+fmtDate(daily.nextDate)
         :'Choose training days in Settings for a daily plan.';
   $('start-session').textContent=daily.status==='rest'?'Train anyway · Workout '+type:daily.status==='complete'?'Log another · Workout '+type:'Start Workout '+type;
-  for(const variant of ['A','B'])$('select-'+variant.toLowerCase()).setAttribute('aria-pressed',String(type===variant));
+  for(const variant of ['A','B','C','D'])$('select-'+variant.toLowerCase()).setAttribute('aria-pressed',String(type===variant));
 }
 showDate();
 window.addEventListener('focus',()=>{showDate();updateDaily()});
@@ -103,7 +130,7 @@ function setRow(ex,i,previous){
 
 function workout(){
   stopRest();
-  $('next').textContent='After this session · Workout '+(type==='A'?'B':'A');
+  $('next').textContent='After this session · Workout '+plannedType([{type}]);
   updateDaily();
   $('exercises').innerHTML=PLAN[type].map(ex=>{
     const [id,name,,,,kind]=ex;
@@ -175,6 +202,12 @@ function select(variant){
 }
 $('select-a').onclick=()=>select('A');
 $('select-b').onclick=()=>select('B');
+$('select-c').onclick=()=>select('C');$('select-d').onclick=()=>select('D');
+$('cycle-grid').onclick=event=>{const button=event.target.closest('[data-schedule]');if(!button)return;
+ const choice=button.dataset.schedule;
+ if(['A','B','C','D'].includes(choice)){select(choice);if(type!==choice)return;activeSession=true;updateDaily();$('session-panel').scrollIntoView({block:'start'});}
+ else {$('recovery-view').hidden=false;$('recovery-title').textContent=choice==='stretch'?'Recovery and stretches':'Rest day';$('recovery-view').scrollIntoView({block:'start'});}
+};
 $('start-session').onclick=()=>{
   activeSession=true;
   updateDaily();
@@ -428,5 +461,5 @@ async function alertWhenDue(){
  try{const registration=await navigator.serviceWorker?.getRegistration();if(registration)await registration.showNotification(title,options);else new Notification(title,options)}catch{toast(options.body)}
 }
 workout();settings();route();
-if('serviceWorker'in navigator&&isSecureContext)navigator.serviceWorker.register('./sw.js?v=3').catch(()=>{});
+if('serviceWorker'in navigator&&isSecureContext)navigator.serviceWorker.register('./sw.js?v=7',{updateViaCache:'none'}).catch(()=>{});
 setInterval(()=>{showDate();updateDaily();alertWhenDue()},30000);window.addEventListener('focus',()=>{alertStatus();alertWhenDue()});alertWhenDue();

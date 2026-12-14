@@ -3,17 +3,17 @@ const assert=require('node:assert/strict');
 const {PLAN,LEGACY_PLAN,exercisesFor,poseAt,plannedType,dateKey,trainingDay,calendarText,alertDue}=require('./training');
 test('balanced routines have stable unique exercise IDs, ranges and poses',()=>{
  const all=Object.values(PLAN).flat();
- assert.equal(all.length,10);assert.equal(new Set(all.map(e=>e[0])).size,10);
+ assert.equal(all.length,20);assert.equal(new Set(all.map(e=>e[0])).size,20);
  for(const entry of all){
    const [,name,range,cue,alternative,kind,...poses]=entry;
    assert.ok([name,range,cue,alternative].every(Boolean));
-   assert.ok(['reps','hold'].includes(kind));
+   assert.ok(['reps','hold','kg'].includes(kind));
    assert.equal(poses.length,kind==='hold'?1:2);
    for(const pose of poses){assert.equal(pose.length,7);for(const point of pose){assert.equal(point.length,2);assert.ok(point.every(Number.isFinite))}}
  }
 });
 test('next session alternates from actual history',()=>{
- assert.equal(plannedType([]),'A');assert.equal(plannedType([{type:'A'}]),'B');assert.equal(plannedType([{type:'B'}]),'A');
+ assert.equal(plannedType([]),'A');assert.equal(plannedType([{type:'A'}]),'B');assert.equal(plannedType([{type:'B'}]),'C');assert.equal(plannedType([{type:'C'}]),'D');assert.equal(plannedType([{type:'D'}]),'A');
 });
 test('illustrations keep heads in frame, feet planted and moving limbs at full length',()=>{
  const distance=([x,y],[u,v])=>Math.hypot(x-u,y-v);

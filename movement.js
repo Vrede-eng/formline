@@ -49,7 +49,7 @@ function drawMovement(canvas,exercise,t,thumbnail=false){
   }
   bar([73,255],[467,255],1.4,'#cbd6e9');
   if(id==='step'){ctx.fillStyle='#8ca2c7';ctx.fillRect(292,219,89,34)}
-  if(id==='row'){
+  if((id==='row'||id==='pack-row')){
     bar([124,209],[205,209],5,mid);
     for(const x of [136,193])bar([x,212],[x,251],3.5,'#7b93b8');
   }
@@ -60,7 +60,7 @@ function drawMovement(canvas,exercise,t,thumbnail=false){
   if(id==='step'||id==='rev-lunge') {
     leg(...support[0].slice(0,3),true);
     shoe(support[0][2],1);
-  }else if(id==='row')bar(...support[0],5.5,'#b17659');
+  }else if((id==='row'||id==='pack-row'))bar(...support[0],5.5,'#b17659');
   else if(id==='bug'){
     leg(...support[1],true);
     bar(support[0][0],support[0][2],5.5,'#b17659');

@@ -58,7 +58,8 @@ async function until(fn){
   await until(()=>evaluate("state.sessions[0]?.sets[0]?.id==='step' && document.querySelectorAll('#exercises article').length===5"));
   await call('Emulation.setDeviceMetricsOverride',{width:375,height:812,deviceScaleFactor:2,mobile:true});
   assert.equal(await evaluate("document.documentElement.scrollWidth<=innerWidth"),true);
-  assert.match(await evaluate("document.querySelector('#start-session').textContent"),/Workout A/);
+  assert.match(await evaluate("document.querySelector('#start-session').textContent"),/Workout C/);
+  await evaluate("document.querySelector('#select-a').click()");
   assert.equal(await evaluate("document.querySelector('#session-panel').hidden"),true);
   await evaluate("document.querySelector('#start-session').click()");
   assert.equal(await evaluate("document.querySelector('#session-panel').hidden"),false);
@@ -88,13 +89,27 @@ async function until(fn){
   assert.match(await evaluate("document.querySelector('#trend-summary').textContent"),/79\.2/);
   assert.match(await evaluate("document.querySelector('#history').textContent"),/10 reps/);
   assert.match(await evaluate("document.querySelector('#history').textContent"),/Low step-up.*9 reps at 8 kg/s);
+  await call('Page.reload',{});
+  await until(()=>evaluate("document.querySelectorAll('#exercises article').length===5"));
+  for(const [variant,id] of [['c','pack-row'],['d','pack-hinge']]){
+   await evaluate("location.hash='today'; document.querySelector('#select-"+variant+"').click(); document.querySelector('#start-session').click()");
+   assert.equal(await evaluate("!!document.querySelector('[data-ex="+id+"]')"),true);
+   await evaluate("document.querySelector('[name="+id+"0n]').value=10; document.querySelector('[name="+id+"0kg]').value=3; document.querySelector('[name="+id+"0n]').closest('.set').querySelector('.check').click(); document.querySelector('#workout').requestSubmit()");
+   assert.equal(await evaluate("state.sessions.at(-1).sets[0].id"),id);
+  }
   await until(()=>evaluate("!!navigator.serviceWorker.controller"));
   await call('Network.enable',{});
   await call('Network.emulateNetworkConditions',{offline:true,latency:0,downloadThroughput:0,uploadThroughput:0});
   await call('Page.reload',{});
-  await until(()=>evaluate("document.querySelector('#trend-summary')?.textContent.includes('79.2')"));
+  await until(()=>evaluate("document.querySelectorAll('#exercises canvas').length===5"));
+  assert.equal(await evaluate("state.sessions.some(s=>s.type==='C') && state.sessions.some(s=>s.type==='D')"),true);
+  await evaluate("document.querySelector('#select-c').click()");
+  assert.equal(await evaluate("!!document.querySelector('[data-ex=pack-row]')"),true);
   assert.equal(await evaluate("document.querySelectorAll('#exercises canvas').length"),5);
-  console.log('Chromium smoke passed: daily start, equipment-free sets, completion, A/B rotation, exercise guides, progress and offline reload.');
+  assert.equal(await evaluate("document.querySelectorAll('#cycle-grid button').length"),14);
+  assert.equal(await evaluate("document.querySelectorAll('#cycle-grid .current').length"),1);
+  assert.ok(await evaluate("document.querySelector('#cycle-grid [data-schedule=stretch]').click();!document.getElementById('recovery-view').hidden"));
+  console.log('Chromium smoke passed: daily start, equipment-free sets, completion, A-D rotation, exercise guides, progress and offline reload.');
  } finally {
   socket?.close();
   if(child && child.exitCode===null){child.kill();await Promise.race([new Promise(resolve=>child.once('exit',resolve)),delay(2500)]);}

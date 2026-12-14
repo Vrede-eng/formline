@@ -1,6 +1,6 @@
 const PREFIX='formline:'+self.registration.scope+':';
-const CACHE=PREFIX+'v3';
-const FILES=['./','index.html','style.css?v=3','training.js?v=3','movement.js?v=3','app.js?v=3','inter.woff2','manifest.webmanifest','icon.svg','icon-192.png','icon-512.png'];
+const CACHE=PREFIX+'v7';
+const FILES=['./','index.html','style.css?v=7','training.js?v=7','movement.js?v=7','app.js?v=7','inter.woff2','manifest.webmanifest','icon.svg','icon-192.png','icon-512.png'];
 const scoped=FILES.map(file=>new URL(file,self.registration.scope).href);
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(scoped)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key.startsWith(PREFIX)&&key!==CACHE).map(key=>caches.delete(key)))).then(()=>self.clients.claim())));

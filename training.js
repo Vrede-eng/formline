@@ -34,7 +34,21 @@ const PLAN={
   LEGACY_PLAN.B[4]
  ]
 };
-const exercisesFor=type=>[...new Map([...LEGACY_PLAN[type],...PLAN[type]].map(ex=>[ex[0],ex])).values()];
+PLAN.C=[
+ ['split-squat','Supported split squat','8–12 each side','Hold a wall lightly; lower slowly and push through the front foot.','Use a shallower range or chair squat.','reps',...PLAN.B[0].slice(6)],
+ ['wall-push','Wall push-up','8–12','Hands on a stable wall, keep your body straight as you lower and press.','Stand closer to the wall.','reps',...PLAN.A[1].slice(6)],
+ ['pack-row','Supported backpack row','8–12 each side','Put a few books in a closed backpack. Brace one hand on a stable chair or counter; pull the bag toward your hip and lower slowly.','If the support or bag is unstable, do prone W raises.','kg',...LEGACY_PLAN.A[2].slice(6)],
+ ['single-bridge','Single-leg glute bridge','6–10 each side','Press through one foot and lift your hips, keeping them level.','Use a two-foot glute bridge.','reps',...PLAN.A[3].slice(6)],
+ ['side-plank','Side plank from knees','15–30 sec each side','Support yourself on your forearm and bent knees; lift your hips and breathe.','Hold for less time or keep your hips down.','hold',...PLAN.A[4].slice(6)]
+];
+PLAN.D=[
+ ['chair-squat','Chair squat','8–12','Sit back to a stable chair, touch lightly and stand through your whole foot.','Use a higher chair or stable support.','reps',...PLAN.A[0].slice(6)],
+ ['close-push','Close-hand wall push-up','8–12','Place hands just inside shoulder width on a stable wall; bend your elbows comfortably.','Move your feet closer to the wall.','reps',...PLAN.A[1].slice(6)],
+ ['pack-hinge','Backpack Romanian deadlift','8–12','Hold a lightly loaded closed backpack close. Soften knees and move hips back; squeeze your glutes to stand.','Practise the hinge without weight.','kg',...PLAN.B[3].slice(6)],
+ ['reverse-sweep','Prone reverse sweep','8–12','Lie face down and sweep your arms gently toward your hips with your neck relaxed.','Use a smaller range or prone W raise.','reps',...PLAN.B[2].slice(6)],
+ ['bird-dog','Bird dog','8–12 each side','On hands and knees, extend opposite arm and leg without twisting. Return slowly.','Move only the arm or leg at a time.','reps',...PLAN.B[4].slice(6)]
+];
+const exercisesFor=type=>[...new Map([...(LEGACY_PLAN[type]||[]),...PLAN[type]].map(ex=>[ex[0],ex])).values()];
 // Bend a pair of equal-length segments without shortening the limbs mid-rep.
 function joint([x,y],[endX,endY],length,side){
  const dx=endX-x,dy=endY-y;
@@ -46,7 +60,7 @@ function poseAt(exercise,t){
  const pts=a.map(([x,y],i)=>[x+(b[i][0]-x)*t,y+(b[i][1]-y)*t]);
  const extend=([x,y],length,angle)=>[x+length*Math.cos(angle),y+length*Math.sin(angle)];
  const support=[];
- if(['press','pulldown','row'].includes(id))pts[2]=joint(pts[1],pts[3],36,id==='row'?-1:1);
+ if(['press','pulldown','row','pack-row'].includes(id))pts[2]=joint(pts[1],pts[3],36,['row','pack-row'].includes(id)?-1:1);
  if(['squat','hinge','step','air-squat','good-morning','rev-lunge'].includes(id))pts[5]=joint(pts[4],pts[6],45,-1);
  if(id==='floor'){
   pts[2]=extend(pts[1],44,-Math.PI*t/2);
@@ -57,7 +71,7 @@ function poseAt(exercise,t){
   const back=[257-85*t,246-7*t];
   support.push([pts[4],joint(pts[4],back,45,1),back]);
  }
- if(id==='row')support.push([pts[1],[185,201]]);
+ if(id==='row'||id==='pack-row')support.push([pts[1],[185,201]]);
  if(id==='step'){
   const trailing=[249+57*t,246-34*t-18*Math.sin(Math.PI*t)];
   support.push([pts[4],joint(pts[4],trailing,45,-1),trailing,[trailing[0]+16,trailing[1]+3]]);
@@ -72,7 +86,7 @@ function poseAt(exercise,t){
  }
  return {pts,support};
 }
-function plannedType(sessions){return sessions.at(-1)?.type==='A'?'B':'A'}
+function plannedType(sessions){const order=['A','B','C','D'];return order[(order.indexOf(sessions.at(-1)?.type)+1)%4]}
 function dateKey(date=new Date()){
  return [date.getFullYear(),String(date.getMonth()+1).padStart(2,'0'),String(date.getDate()).padStart(2,'0')].join('-');
 }
@@ -102,7 +116,7 @@ function calendarText(days, time, now=new Date()){
   start.setDate(start.getDate()+(day-start.getDay()+7)%7);
   if(start<=now)start.setDate(start.getDate()+7);
   const wall=dateKey(start).replaceAll('-','')+'T'+time.replace(':','')+'00';
-  lines.push('BEGIN:VEVENT','UID:formline-'+day+'-'+time.replace(':','')+'@formline.local','DTSTAMP:'+stamp,'DTSTART:'+wall,'DURATION:PT45M','RRULE:FREQ=WEEKLY','SUMMARY:Formline workout','DESCRIPTION:Open Formline and log your next A or B workout.','BEGIN:VALARM','ACTION:DISPLAY','TRIGGER:PT0M','DESCRIPTION:Time for your Formline workout','END:VALARM','END:VEVENT');
+  lines.push('BEGIN:VEVENT','UID:formline-'+day+'-'+time.replace(':','')+'@formline.local','DTSTAMP:'+stamp,'DTSTART:'+wall,'DURATION:PT45M','RRULE:FREQ=WEEKLY','SUMMARY:Formline workout','DESCRIPTION:Open Formline and log your next A, B, C or D workout.','BEGIN:VALARM','ACTION:DISPLAY','TRIGGER:PT0M','DESCRIPTION:Time for your Formline workout','END:VALARM','END:VEVENT');
  }
  return [...lines,'END:VCALENDAR',''].join('\r\n');
 }

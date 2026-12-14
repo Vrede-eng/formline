@@ -9,10 +9,10 @@
   <link rel="apple-touch-icon" href="icon-192.png">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="preload" href="inter.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=3">
-  <script src="training.js?v=3" defer></script>
-  <script src="movement.js?v=3" defer></script>
-  <script src="app.js?v=3" defer></script>
+  <link rel="stylesheet" href="style.css?v=7">
+  <script src="training.js?v=7" defer></script>
+  <script src="movement.js?v=7" defer></script>
+  <script src="app.js?v=7" defer></script>
 </head>
 <body>
 <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -68,10 +68,10 @@
             <div><p class="eyebrow" id="day-label">Today’s session</p><h1 id="workout-title">Workout A</h1></div>
             <div class="switch" role="group" aria-label="Choose workout">
               <button id="select-a" aria-label="Workout A">A</button>
-              <button id="select-b" aria-label="Workout B">B</button>
+              <button id="select-b" aria-label="Workout B">B</button><button id="select-c" aria-label="Workout C">C</button><button id="select-d" aria-label="Workout D">D</button>
             </div>
           </div>
-          <div class="overview-meta" id="day-description">Full body · No equipment</div>
+          <div class="overview-meta" id="day-description">Full body · Four workouts</div>
           <button class="primary" id="start-session" type="button">Start workout</button>
           <div class="spread status">
             <div><b id="count">0</b><span> / 10 sets</span></div>
@@ -79,6 +79,7 @@
           </div>
           <div id="rail" role="progressbar" aria-label="Completed sets" aria-valuemin="0" aria-valuemax="10"></div>
         </div>
+        <section class="cycle14"><h2>Repeatable two-week plan</h2><div id="cycle-grid"></div><p>Tap a day to open it. Training follows your saved days and continues from your last logged workout. Change days in Settings.</p></section>
         <div class="side-note">
           <h2>Session notes</h2>
           <p>Warm up for 5–10 minutes. Keep two or three reps in reserve and rest for 1–2 minutes between sets.</p>
@@ -97,6 +98,12 @@
         </form>
       </div>
     </div>
+<article class="panel" style="margin-top:24px"><h2>Recovery guide</h2>
+<div id="recovery-view" hidden><h3 id="recovery-title">Recovery and stretches</h3><p>Take an easy walk if comfortable, or rest completely. Use the stretches below if they feel good.</p></div>
+<p>Each full-body workout uses the movements below; C and D can use a lightly loaded backpack: two sets per exercise, resting 1-2 minutes. Start with one set if new or sore. Warm up with 5-10 minutes of easy walking, gentle squats and arm circles.</p>
+<h3>Recovery stretches: 6-10 minutes</h3><p>After training or easy walking, hold each stretch for 20-30 seconds, twice per side where applicable. Breathe normally and stretch to mild tension, never pain.</p>
+<ul><li><strong>Calf:</strong> Hands on a wall, step one foot back and press its heel down.</li><li><strong>Hip flexor:</strong> In a supported half-kneel, tuck your pelvis and gently shift forward.</li><li><strong>Hamstring:</strong> Put one heel forward, knee soft, and hinge at your hips with a straight back.</li><li><strong>Chest:</strong> Place a forearm against a doorway and gently turn away.</li><li><strong>Upper back:</strong> Reach both hands forward and gently round your upper back.</li></ul>
+<p>Recovery can be an easy walk; complete rest is fine. Once both sets reach the top of the range with controlled form and 2-3 reps left, choose a slightly harder variation next time and return to the lower end of the range. Add plank time gradually. If soreness persists or form deteriorates, repeat or reduce the work. Stop for pain and seek individual advice for injury or restrictions.</p><p>Prone raises give the upper back light work; a secure rowing or pulldown setup provides a stronger pull if available. Do not use an unstable anchor.</p></article>
     <div id="rest-bar" hidden>
       <svg><use href="#timer"/></svg><strong id="remaining"></strong>
       <button id="extend">+15s</button><button id="stop-rest">Skip</button>
@@ -157,12 +164,10 @@
 </main>
 <dialog id="plan" aria-labelledby="plan-title">
   <div class="spread"><h2 id="plan-title">Training guide</h2><form method="dialog"><button class="close" aria-label="Close guide"><svg><use href="#cross"/></svg></button></form></div>
-  <p>Alternate workouts A and B with a rest day between them. Warm up for 5–10 minutes and rest for 1–2 minutes between sets, or longer if needed.</p>
+  <p>Cycle through A, B, C and D with at least one rest or recovery day between strength sessions. For C and D, have a light backpack ready or choose the easier variation. Warm up for 5–10 minutes and rest for 1–2 minutes between sets, or longer if needed.</p>
   <h3>Logging a set</h3>
   <p>Start the day’s workout, then tap an exercise for its form guide. Enter reps or seconds and tap the check when you finish a set. Tap a previous result to reuse it. Finish the workout to save the checked sets.</p>
-  <h3>Weeks 1–2</h3><p>Practise twice a week with body weight. Start with one or two sets. Stop with about three clean reps left.</p>
-  <h3>Weeks 3–4</h3><p>Aim for two working sets per lift. Add a third nonconsecutive day if you recover well.</p>
-  <h3>Weeks 5–8</h3><p>When both sets reach the top of the range with controlled form and two reps left, use a slower lowering phase or a slightly harder variation. Start again near the bottom of the range. Add hold time gradually. Prone raises train the upper back and shoulders lightly. Stronger pulling work is a future option if you get access to a secure pull-up bar or suitable resistance.</p>
+  <h3>Two-week progression</h3><p>Follow the repeatable schedule on Today. Start with one or two sets, leaving 2-3 clean reps in reserve. Once both sets reach the top of the range with good form, use a slightly harder variation and return to the bottom of the range. Add hold time gradually.</p>
   <p>This plan assumes a healthy adult. Reduce the load or pause if pain or fatigue changes your form. Seek individual guidance for pain, injuries or medical restrictions.</p>
   <a href="https://pubmed.ncbi.nlm.nih.gov/41843416/">ACSM resistance training guidance</a>
 </dialog>

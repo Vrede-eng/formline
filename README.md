@@ -2,7 +2,7 @@
 
 A private, installable strength journal inspired by Salita's portrait-first layout, local progress and offline use. Formline is a separate app built with vanilla HTML, CSS and JavaScript.
 
-- Two alternating equipment-free full-body routines and eight weeks of progression guidance for a healthy adult beginner. The day view follows your saved training days and advances to the other routine after you log a session.
+- Four rotating full-body routines, with an optional light backpack, a repeatable two-week schedule, recovery stretches and progression guidance for a healthy adult beginner. The day view follows your saved training days and advances through A, B, C and D after you log a session.
 - Ten interactive exercise illustrations, a movement cue and an equipment alternative for each exercise.
 - Set logging, previous loads, workout history, height, weight and optional waist measurements.
 - Browser alerts while the app is open. Export a recurring calendar file and import it as a separate workout calendar for reminders while the app is closed. Remove old recurring events before importing a changed schedule. Verify that your calendar app imported the alert. Service workers alone cannot reliably deliver scheduled local notifications with the app closed.
@@ -25,3 +25,5 @@ The Pages URL may be public. Do not commit your local backups. Measurements rema
 For an optional Chromium smoke test with Node 22 or newer, set `CHROME_BIN` to the full path of Chrome or Chromium and run `node smoke.cjs`. This exercises set logging, workout rotation, the exercise dialog, body measurements and offline reload.
 
 Formline does not infer body fat from height or weight and does not set a calorie target or promise visible abs. The starter plan uses lighter loads and consistent practice before adding work. Adapt it to your equipment, recovery and comfort. [ACSM guidance](https://pubmed.ncbi.nlm.nih.gov/41843416/)
+
+The local app has a different browser origin from the hosted site. Export a JSON backup in the hosted app and restore it locally to bring existing journal data across. The hosted data is not altered.
