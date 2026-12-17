@@ -1,54 +1,48 @@
 'use strict';
-// Side-view landmarks: head, shoulder, elbow, hand, hip, knee, ankle.
+// Landmarks in side view: head, shoulder, elbow, hand, hip, knee, ankle.
 const standing=[[255,61],[255,89],[262,124],[269,159],[255,157],[262,201],[255,246]];
 const floor=[[162,237],[192,245],[236,246],[280,246],[280,245],[304,190],[328,246]];
-const LEGACY_PLAN={
- A:[
- ['squat','Goblet squat','8–12','Keep your whole foot grounded. Let your knees follow your toes as you sit down between your hips.','Try a sit-to-stand from a stable chair.','kg',[[255,61],[255,89],[266,121],[284,94],[255,157],[262,201],[255,246]],[[258,113],[247,139],[245,173],[272,154],[221,202],[269,201],[255,246]]],
- ['floor','Dumbbell floor press','8–12','Lie on the floor with knees bent. Lower until your upper arms gently touch down. Press with wrists over elbows.','Try an incline push-up against a sturdy bench.','kg',[floor[0],floor[1],[236,245],[236,201],...floor.slice(4)],[floor[0],floor[1],[192,201],[192,157],...floor.slice(4)]],
- ['row','Supported dumbbell row','8–12 each side','Support yourself on a stable bench. Pull your elbow toward your hip and keep your trunk still.','Try a seated cable row.','kg',[[199,134],[225,142],[225,178],[225,214],[291,163],[279,206],[305,246]],[[199,134],[225,142],[261,138],[271,173],[291,163],[279,206],[305,246]]],
- ['hinge','Dumbbell Romanian deadlift','8–12','Soften your knees and push your hips back. Keep the weights close. Stop when you feel a hamstring stretch with control.','Practise the hinge without weights.','kg',standing,[[305,129],[279,141],[275,177],[271,213],[218,169],[249,202],[255,246]]],
- ['plank','Forearm plank','15–30 sec','Press your forearms down with elbows beneath shoulders. Breathe while keeping your ribs and hips steady.','Rest your knees on the floor for a shorter lever.','hold',[[191,204],[219,211],[219,247],[183,247],[286,222],[330,230],[374,237]]]
- ],
- B:[
- ['step','Low step-up','8–12 each side','Place the whole lead foot on a stable low step. Stand through that foot and lower under control.','Use a supported split squat or leg press.','kg',[[276,69],[271,97],[275,133],[279,169],[259,164],[304,169],[316,212]],[[311,27],[311,55],[315,91],[319,127],[311,123],[319,167],[316,212]]],
- ['pulldown','Lat pulldown','8–12','Lean back slightly and pull the handle to your upper chest. Let your arms rise with control.','Use a resistance band only with a rated, secure overhead anchor.','kg',[[249,104],[255,132],[275,102],[290,70],[268,200],[313,200],[318,246]],[[249,104],[255,132],[269,165],[282,132],[268,200],[313,200],[318,246]]],
- ['press','Dumbbell overhead press','8–12','Keep your ribs down. Press the weights up smoothly and lower to a comfortable shoulder position.','Try a seated shoulder press or use a pain-free chest press.','kg',[standing[0],standing[1],[284,110],[288,75],...standing.slice(4)],[standing[0],standing[1],[268,56],[278,21],...standing.slice(4)]],
- ['bridge','Glute bridge','8–12','Drive through your feet and lift your hips without arching your lower back. Lower slowly.','Start with body weight.','kg',floor,[...floor.slice(0,4),[272,209],[328,185],floor[6]]],
- ['bug','Dead bug','8–12 each side','Keep your lower back gently against the floor. Lower the opposite arm and leg only as far as you can control.','Start with heel taps and keep your arms still.','reps',[floor[0],floor[1],[192,201],[192,157],floor[4],[280,185],[340,185]],[floor[0],floor[1],[149,236],[106,228],floor[4],[339,233],[398,222]]]
- ]
-};
+
+// Six sessions across a two-week cycle: A B C, then A B C again.
+// Every movement is bodyweight only. A chair, a floor and a wall are enough.
 const PLAN={
  A:[
-  ['air-squat','Bodyweight squat','8–12','Keep your whole foot grounded and let your knees follow your toes. Stand tall without bouncing.','Start with a shallow squat you can control.','reps',...LEGACY_PLAN.A[0].slice(6)],
-  ['push-up','Push-up','6–12','Place hands a little wider than your shoulders. Keep your body in a straight line as you lower and press back up.','Start with knee push-ups or wall push-ups.','reps',[[192,170],[215,181],[215,215],[215,248],[282,205],[325,223],[368,241]],[[156,222],[181,229],[208,216],[215,248],[250,231],[295,237],[340,243]]],
-  ['prone-w','Prone W raise','8–12','Lie face down. Bend your elbows into a W and lift your hands and elbows slightly. Keep your neck long.','Use a smaller lift and pause briefly at the top.','reps',[[180,226],[208,233],[244,238],[225,247],[275,240],[320,243],[365,245]],[[180,222],[208,233],[244,221],[224,197],[275,240],[320,243],[365,245]]],
-  ['bw-bridge','Glute bridge','10–15','Drive through your feet and lift your hips until your shoulders, hips and knees form a line. Lower slowly.','Lift a shorter distance.','reps',...LEGACY_PLAN.B[3].slice(6)],
-  LEGACY_PLAN.A[4]
+  ['push-up','Push-up','6–12','Hands a little wider than your shoulders. Keep your body in one straight line from head to heels as you lower and press back up.','Knee push-ups, or hands on a chair seat.','reps',[[192,170],[215,181],[215,215],[215,248],[282,205],[325,223],[368,241]],[[156,222],[181,229],[208,216],[215,248],[250,231],[295,237],[340,243]]],
+  ['air-squat','Bodyweight squat','8–12','Feet shoulder width. Sit your hips back and down, let your knees follow your toes, then stand tall without bouncing.','Sit to a chair and stand up, or squat to a shallower depth.','reps',[[255,61],[255,89],[266,121],[284,94],[255,157],[262,201],[255,246]],[[252,128],[270,157],[286,168],[300,190],[250,203],[270,220],[255,246]]],
+  ['prone-w','Prone W raise','8–12','Lie face down with your forehead resting on a folded towel. Bend your elbows into a W and lift your hands and elbows a little. Keep your neck long.','Lift a smaller distance and pause briefly at the top.','reps',[[180,226],[208,233],[244,238],[225,247],[275,240],[320,243],[365,245]],[[180,222],[208,233],[244,221],[224,197],[275,240],[320,243],[365,245]]],
+  ['bw-bridge','Glute bridge','10–15','Lie on your back, knees bent, feet flat. Press through your heels and lift your hips until your shoulders, hips and knees form a line. Lower slowly.','Lift a shorter distance, or place your feet closer to your body.','reps',[floor[0],floor[1],[192,201],[192,157],[280,245],[304,190],[328,246]],[floor[0],floor[1],[192,201],[192,157],[248,210],[304,190],[328,246]]],
+  ['plank','Forearm plank','15–40 sec','Elbows under your shoulders. Press your forearms down and squeeze your glutes so your ribs and hips stay steady. Breathe the whole time.','Rest your knees on the floor to shorten the lever.','hold',[[196,206],[228,214],[228,247],[196,247],[300,240],[338,247],[372,247]]]
  ],
  B:[
-  ['rev-lunge','Reverse lunge','6–10 each side','Step one foot back, bend both knees, then drive through your front foot to stand. Alternate sides.','Use a shorter step and a shallower dip, or lightly touch a wall for balance.','reps',[[260,61],[260,89],[261,124],[262,159],[260,157],[263,202],[268,246]],[[237,113],[236,141],[249,171],[257,202],[231,207],[266,207],[268,246]]],
-  ['pike','Pike push-up','5–10','From hands and feet, lift your hips into an inverted V. Bend your elbows to bring your head toward the floor between your hands, then press away.','Use knee push-ups if pike push-ups feel too hard.','reps',[[186,142],[210,155],[194,201],[178,247],[256,98],[286,174],[317,246]],[[160,213],[185,201],[214,215],[178,247],[250,113],[282,178],[317,246]]],
-  ['snow-angel','Prone snow angel','6–10','Lie face down with your neck relaxed. Hover your arms and sweep from your sides toward overhead, staying in a comfortable range.','Use a smaller arc or repeat the prone W raise.','reps',[[177,221],[205,231],[240,229],[277,229],[272,240],[319,245],[364,246]],[[177,221],[205,231],[171,215],[135,211],[272,240],[319,245],[364,246]]],
-  ['good-morning','Bodyweight hip hinge','10–15','Soften your knees and move your hips back while keeping your back steady. Squeeze your glutes to stand tall.','Reduce the range and move slowly.','reps',...LEGACY_PLAN.A[3].slice(6)],
-  LEGACY_PLAN.B[4]
+  ['rev-lunge','Reverse lunge','6–10 each side','Step one foot back, bend both knees, then drive through your front foot to stand. Alternate sides. Keep your front heel down.','Use a shorter step with a shallower dip, and lightly touch a wall for balance.','reps',[[260,61],[260,89],[261,124],[262,159],[260,157],[263,202],[268,246]],[[237,113],[236,141],[249,171],[257,202],[231,207],[266,207],[268,246]]],
+  ['pike','Pike push-up','5–10','From hands and feet, lift your hips into an inverted V. Bend your elbows to bring the top of your head toward the floor between your hands, then press away.','Do knee push-ups instead if your shoulders feel overloaded.','reps',[[186,142],[210,155],[194,201],[178,247],[256,98],[286,174],[317,246]],[[160,213],[185,201],[214,215],[178,247],[250,113],[282,178],[317,246]]],
+  ['single-bridge','Single-leg glute bridge','6–10 each side','Press through one foot and lift your hips, keeping your hips level rather than rolling to one side. Lower slowly and swap sides.','Use a two-foot glute bridge.','reps',[floor[0],floor[1],[192,201],[192,157],[280,245],[304,190],[328,246]],[[162,237],[192,245],[236,246],[280,246],[280,245],[252,206],[306,218]]],
+  ['snow-angel','Prone snow angel','6–10','Lie face down with your neck relaxed. Hover your arms just off the floor and sweep them from your sides up toward overhead in a comfortable arc.','Use a smaller arc, or repeat the prone W raise.','reps',[[177,221],[205,231],[240,229],[277,229],[272,240],[319,245],[364,246]],[[177,221],[205,231],[171,215],[135,211],[272,240],[319,245],[364,246]]],
+  ['bird-dog','Bird dog','8–12 each side','On hands and knees, reach one arm forward and the opposite leg back without twisting your hips. Return slowly and swap.','Move only the arm, or only the leg, at a time.','reps',[[180,196],[206,206],[178,236],[158,244],[286,240],[330,241],[365,243]],[[140,182],[170,196],[150,228],[128,246],[288,240],[332,240],[366,242]]]
+ ],
+ C:[
+  ['chair-squat','Chair squat','8–12','Stand in front of a chair. Sit back until you lightly touch the seat, then stand through your whole foot without swinging.','Use a higher surface, or let your hands rest on your thighs.','reps',[[255,61],[255,89],[266,121],[284,94],[255,157],[262,201],[255,246]],[[258,113],[247,139],[245,173],[272,154],[221,202],[269,201],[255,246]]],
+  ['wall-push','Wall push-up','10–15','Place your hands on a wall at chest height. Keep your body straight as you bend your elbows and press back.','Stand closer to the wall, or reduce the range.','reps',[[192,170],[215,181],[215,215],[215,248],[282,205],[325,223],[368,241]],[[168,208],[190,212],[206,222],[215,248],[262,226],[304,234],[346,240]]],
+  ['good-morning','Bodyweight hip hinge','10–15','Soften your knees. Push your hips back while keeping your back long, until you feel your hamstrings stretch. Squeeze your glutes to stand tall.','Reduce the range and move slowly.','reps',standing,[[305,129],[279,141],[275,177],[271,213],[218,169],[249,202],[255,246]]],
+  ['reverse-sweep','Prone reverse sweep','8–12','Lie face down. Sweep your arms gently from overhead down toward your hips, lifting them only an inch or two. Keep your neck relaxed.','Use a smaller range, or hold the top position for a second.','reps',[[177,221],[205,231],[240,229],[277,229],[272,240],[319,245],[364,246]],[[177,225],[205,233],[233,241],[268,247],[272,240],[319,245],[364,246]]],
+  ['side-plank','Side plank from knees','15–30 sec each side','Support yourself on one forearm with your knees bent. Lift your hips so your body forms a straight line, and breathe. Swap sides after.','Hold for less time, or keep your hips resting down.','hold',[[191,204],[219,211],[219,247],[183,247],[286,222],[330,230],[374,237]]]
  ]
 };
-PLAN.C=[
- ['split-squat','Supported split squat','8–12 each side','Hold a wall lightly; lower slowly and push through the front foot.','Use a shallower range or chair squat.','reps',...PLAN.B[0].slice(6)],
- ['wall-push','Wall push-up','8–12','Hands on a stable wall, keep your body straight as you lower and press.','Stand closer to the wall.','reps',...PLAN.A[1].slice(6)],
- ['pack-row','Supported backpack row','8–12 each side','Put a few books in a closed backpack. Brace one hand on a stable chair or counter; pull the bag toward your hip and lower slowly.','If the support or bag is unstable, do prone W raises.','kg',...LEGACY_PLAN.A[2].slice(6)],
- ['single-bridge','Single-leg glute bridge','6–10 each side','Press through one foot and lift your hips, keeping them level.','Use a two-foot glute bridge.','reps',...PLAN.A[3].slice(6)],
- ['side-plank','Side plank from knees','15–30 sec each side','Support yourself on your forearm and bent knees; lift your hips and breathe.','Hold for less time or keep your hips down.','hold',...PLAN.A[4].slice(6)]
+
+// Six stretches, roughly 20 to 30 seconds each side. Done after a session.
+const STRETCHES=[
+ ['st-calf','Calf stretch','30 sec each side','Both hands on a wall. Step one foot back, keep that heel pressed down and the back knee straight, then lean forward.','Less lean, or a shorter step back.',[[262,74],[264,102],[288,116],[310,116],[258,166],[253,208],[247,246]],[[272,80],[272,104],[294,118],[316,118],[252,168],[248,208],[243,246]]],
+ ['st-hip','Hip flexor stretch','30 sec each side','Half-kneel with one knee down. Tuck your hips under and gently shift your weight forward until you feel the front of the back hip lengthen.','Reduce how far you shift forward.',[[250,78],[252,106],[262,138],[270,168],[252,178],[288,196],[258,246]],[[256,84],[256,110],[266,140],[274,168],[254,180],[290,198],[258,246]]],
+ ['st-ham','Hamstring stretch','30 sec each side','Put one heel forward with a soft knee. Hinge at your hips with a long back until you feel the back of the thigh, then stand.','Bend the front knee more, or reduce the hinge.',[[258,72],[258,100],[272,126],[282,150],[256,162],[262,206],[255,248]],[[288,96],[282,120],[292,144],[300,164],[252,158],[258,204],[251,246]]],
+ ['st-chest','Chest and doorway stretch','30 sec each side','Place one forearm against a doorway with your elbow at shoulder height. Gently turn your chest away from that arm.','Lower your elbow, or turn away less.',[[262,74],[264,102],[286,104],[308,102],[258,164],[260,206],[254,246]],[[278,80],[282,106],[302,108],[322,106],[266,166],[266,206],[258,248]]],
+ ['st-back','Upper back stretch','30 sec','Reach both hands forward at shoulder height and gently round your upper back, letting your chin tuck.','Reduce the rounding.',[[248,84],[252,112],[276,128],[300,132],[256,168],[260,208],[254,246]],[[260,96],[268,118],[290,130],[312,134],[262,170],[264,208],[256,246]]],
+ ['st-glute','Glute stretch','30 sec each side','Lie on your back, cross one ankle over the opposite knee and draw both legs toward your chest until you feel the stretch in the back of the hip.','Hold the back of the thigh instead of the shin.',[floor[0],floor[1],[214,228],[196,205],floor[4],[296,196],[300,240]],[floor[0],floor[1],[214,228],[196,205],floor[4],[282,186],[286,228]]]
 ];
-PLAN.D=[
- ['chair-squat','Chair squat','8–12','Sit back to a stable chair, touch lightly and stand through your whole foot.','Use a higher chair or stable support.','reps',...PLAN.A[0].slice(6)],
- ['close-push','Close-hand wall push-up','8–12','Place hands just inside shoulder width on a stable wall; bend your elbows comfortably.','Move your feet closer to the wall.','reps',...PLAN.A[1].slice(6)],
- ['pack-hinge','Backpack Romanian deadlift','8–12','Hold a lightly loaded closed backpack close. Soften knees and move hips back; squeeze your glutes to stand.','Practise the hinge without weight.','kg',...PLAN.B[3].slice(6)],
- ['reverse-sweep','Prone reverse sweep','8–12','Lie face down and sweep your arms gently toward your hips with your neck relaxed.','Use a smaller range or prone W raise.','reps',...PLAN.B[2].slice(6)],
- ['bird-dog','Bird dog','8–12 each side','On hands and knees, extend opposite arm and leg without twisting. Return slowly.','Move only the arm or leg at a time.','reps',...PLAN.B[4].slice(6)]
-];
-const exercisesFor=type=>[...new Map([...(LEGACY_PLAN[type]||[]),...PLAN[type]].map(ex=>[ex[0],ex])).values()];
+
+const exercisesFor=type=>PLAN[type]||[];
+const stretchesFor=()=>STRETCHES;
+const WORKOUTS=['A','B','C'];
+
 // Bend a pair of equal-length segments without shortening the limbs mid-rep.
 function joint([x,y],[endX,endY],length,side){
  const dx=endX-x,dy=endY-y;
@@ -60,33 +54,32 @@ function poseAt(exercise,t){
  const pts=a.map(([x,y],i)=>[x+(b[i][0]-x)*t,y+(b[i][1]-y)*t]);
  const extend=([x,y],length,angle)=>[x+length*Math.cos(angle),y+length*Math.sin(angle)];
  const support=[];
- if(['press','pulldown','row','pack-row'].includes(id))pts[2]=joint(pts[1],pts[3],36,['row','pack-row'].includes(id)?-1:1);
- if(['squat','hinge','step','air-squat','good-morning','rev-lunge'].includes(id))pts[5]=joint(pts[4],pts[6],45,-1);
- if(id==='floor'){
-  pts[2]=extend(pts[1],44,-Math.PI*t/2);
-  pts[3]=[pts[2][0],pts[2][1]-44];
- }
- if(id==='bridge'||id==='bw-bridge')pts[5]=joint(pts[4],pts[6],60,-1);
+ // Two-bone IK only has a solution while the target sits within twice the bone
+ // length, so each limb is sized to its own straightest pose. A fixed length would
+ // silently straighten the joint out and stretch the drawn limb.
+ const span=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+ const reach=(root,tip)=>Math.max(span(a[root],a[tip]),span(b[root],b[tip]))/2+1;
+ if(['push-up','pike','wall-push','close-push'].includes(id))pts[2]=joint(pts[1],pts[3],reach(1,3),-1);
+ if(['air-squat','good-morning','rev-lunge','chair-squat','split-squat'].includes(id))pts[5]=joint(pts[4],pts[6],reach(4,6),-1);
+ if(['bw-bridge','single-bridge'].includes(id))pts[5]=joint(pts[4],pts[6],reach(4,6),-1);
  if(id==='rev-lunge'){
   const back=[257-85*t,246-7*t];
   support.push([pts[4],joint(pts[4],back,45,1),back]);
  }
- if(id==='row'||id==='pack-row')support.push([pts[1],[185,201]]);
- if(id==='step'){
-  const trailing=[249+57*t,246-34*t-18*Math.sin(Math.PI*t)];
-  support.push([pts[4],joint(pts[4],trailing,45,-1),trailing,[trailing[0]+16,trailing[1]+3]]);
+ if(id==='single-bridge'){
+  // The lifted leg is drawn as the far limb: straight out from the hip, just off the floor.
+  const lift=Math.max(0,pts[4][1]);
+  support.push([pts[4],[Math.min(500,pts[4][0]+46),Math.max(8,lift-14)],[Math.min(520,pts[4][0]+92),Math.max(8,lift-6)]]);
  }
- if(id==='bug'){
-  support.push(a.slice(1,4),a.slice(4));
-  const angle=1.38*t;
-  pts[2]=extend(pts[1],44,-Math.PI/2-angle);
-  pts[3]=extend(pts[2],44,-Math.PI/2-angle);
-  pts[5]=extend(pts[4],60,-Math.PI/2+angle);
-  pts[6]=extend(pts[5],60,-.19*t);
+ if(id==='bird-dog'){
+  support.push([[286,240],[320,244],[356,246]]);
  }
  return {pts,support};
 }
-function plannedType(sessions){const order=['A','B','C','D'];return order[(order.indexOf(sessions.at(-1)?.type)+1)%4]}
+function plannedType(sessions){
+ const last=sessions.at(-1)?.type;
+ return WORKOUTS[(WORKOUTS.indexOf(last)+1)%WORKOUTS.length];
+}
 function dateKey(date=new Date()){
  return [date.getFullYear(),String(date.getMonth()+1).padStart(2,'0'),String(date.getDate()).padStart(2,'0')].join('-');
 }
@@ -116,8 +109,8 @@ function calendarText(days, time, now=new Date()){
   start.setDate(start.getDate()+(day-start.getDay()+7)%7);
   if(start<=now)start.setDate(start.getDate()+7);
   const wall=dateKey(start).replaceAll('-','')+'T'+time.replace(':','')+'00';
-  lines.push('BEGIN:VEVENT','UID:formline-'+day+'-'+time.replace(':','')+'@formline.local','DTSTAMP:'+stamp,'DTSTART:'+wall,'DURATION:PT45M','RRULE:FREQ=WEEKLY','SUMMARY:Formline workout','DESCRIPTION:Open Formline and log your next A, B, C or D workout.','BEGIN:VALARM','ACTION:DISPLAY','TRIGGER:PT0M','DESCRIPTION:Time for your Formline workout','END:VALARM','END:VEVENT');
+  lines.push('BEGIN:VEVENT','UID:formline-'+day+'-'+time.replace(':','')+'@formline.local','DTSTAMP:'+stamp,'DTSTART:'+wall,'DURATION:PT30M','RRULE:FREQ=WEEKLY','SUMMARY:Formline workout','DESCRIPTION:Open Formline and work through your next A, B or C session.','BEGIN:VALARM','ACTION:DISPLAY','TRIGGER:PT0M','DESCRIPTION:Time for your Formline workout','END:VALARM','END:VEVENT');
  }
  return [...lines,'END:VCALENDAR',''].join('\r\n');
 }
-if(typeof module==='object')module.exports={PLAN,LEGACY_PLAN,exercisesFor,poseAt,plannedType,dateKey,trainingDay,calendarText,alertDue};
+if(typeof module==='object')module.exports={PLAN,STRETCHES,WORKOUTS,exercisesFor,stretchesFor,poseAt,plannedType,dateKey,trainingDay,calendarText,alertDue};

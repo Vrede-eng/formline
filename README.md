@@ -1,29 +1,38 @@
 # Formline
 
-A private, installable strength journal inspired by Salita's portrait-first layout, local progress and offline use. Formline is a separate app built with vanilla HTML, CSS and JavaScript.
+A local-first strength journal for bodyweight training. Everything stays in the
+browser: no account, no server, no analytics. A chair, a wall and the floor are
+the only equipment.
 
-- Four rotating full-body routines, with an optional light backpack, a repeatable two-week schedule, recovery stretches and progression guidance for a healthy adult beginner. The day view follows your saved training days and advances through A, B, C and D after you log a session.
-- Ten interactive exercise illustrations, a movement cue and an equipment alternative for each exercise.
-- Set logging, previous loads, workout history, height, weight and optional waist measurements.
-- Browser alerts while the app is open. Export a recurring calendar file and import it as a separate workout calendar for reminders while the app is closed. Remove old recurring events before importing a changed schedule. Verify that your calendar app imported the alert. Service workers alone cannot reliably deliver scheduled local notifications with the app closed.
-- Local storage and a JSON backup. Nothing is sent to a training server. Backups contain personal measurements, so keep them private.
+## What it does
 
-## Run locally
+- Three full-body sessions (A, B, C) that cycle automatically from your history,
+  so you never choose a workout in the moment.
+- A guided card player: one exercise per screen, swipe or tap to advance, with a
+  rest countdown between sets.
+- Fourteen exercises drawn as animated stick figures, plus six stretch cards with
+  a 30-second hold timer at the end of every session.
+- Strength and body-measurement trends on a plain canvas chart.
+- Optional reminders: in-app alerts, or an exported calendar file.
 
-With Node installed, run `node serve.cjs` in this directory and open `http://127.0.0.1:8080`. Use that address for the install and offline features. No build step or external packages are needed.
+## Running it
 
-## GitHub Pages
+    npm start      # http://127.0.0.1:8080
+    npm test       # geometry and scheduling tests
 
-Push the project files to a separate GitHub repository. In Settings → Pages choose **Deploy from a branch**, select **main** and **/(root)**. Open the resulting HTTPS URL before installing or testing offline use. Use your browser's install option or Add to Home Screen where available.
+It is a static site, so `index.html` also opens directly and GitHub Pages serves
+it as-is. `sw.js` caches the shell for offline use.
 
-The Pages URL may be public. Do not commit your local backups. Measurements remain in your browser and are not part of the repository.
+## Design notes
 
-## Test
+- Five movements and two sets per session, roughly 22 minutes, three times a
+  week. That is the beginner dose with the best evidence behind it.
+- Every movement is bodyweight only. `training.test.js` fails the build if an
+  exercise mentions dumbbells, bands, a backpack or a pulldown.
+- Figures are drawn from a seven-point landmark model with equal-length two-bone
+  IK at the elbows and knees, so a limb cannot stretch or collapse mid-rep. The
+  tests assert frame bounds, planted feet and constant joint lengths.
+- Holds (plank, side plank) are static by design; everything else animates.
 
-`node --test`
-
-For an optional Chromium smoke test with Node 22 or newer, set `CHROME_BIN` to the full path of Chrome or Chromium and run `node smoke.cjs`. This exercises set logging, workout rotation, the exercise dialog, body measurements and offline reload.
-
-Formline does not infer body fat from height or weight and does not set a calorie target or promise visible abs. The starter plan uses lighter loads and consistent practice before adding work. Adapt it to your equipment, recovery and comfort. [ACSM guidance](https://pubmed.ncbi.nlm.nih.gov/41843416/)
-
-The local app has a different browser origin from the hosted site. Export a JSON backup in the hosted app and restore it locally to bring existing journal data across. The hosted data is not altered.
+This plan assumes a healthy adult. Stop for pain and get individual advice for
+injuries or medical restrictions.
