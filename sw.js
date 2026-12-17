@@ -1,5 +1,5 @@
 const PREFIX='formline:'+self.registration.scope+':';
-const CACHE=PREFIX+'v11';
+const CACHE=PREFIX+'v12';
 const FILES=['./','index.html','style.css?v=8','training.js?v=8','movement.js?v=8','app.js?v=8','inter.woff2','manifest.webmanifest','icon.svg','icon-192.png','icon-512.png'];
 const scoped=FILES.map(file=>new URL(file,self.registration.scope).href);
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(scoped)).then(()=>self.skipWaiting())));

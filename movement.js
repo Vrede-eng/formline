@@ -5,6 +5,20 @@
 const ON_FLOOR=['plank','side-plank','bw-bridge','single-bridge','prone-w','snow-angel','reverse-sweep','bird-dog','st-glute'];
 const HORIZONTAL=['prone-w','snow-angel','reverse-sweep','bird-dog','st-glute','st-ham'];
 const PUSHERS=['push-up','pike','wall-push','close-push'];
+// Which way the face should point for each movement. The head used to be hinged
+// off the shoulder direction, which left a push-up looking at the ceiling.
+// right = looking along the movement, left = into the wall, down = face down,
+// up = lying on your back.
+const FACE_LEFT=['wall-push','close-push','st-chest','st-calf'];
+const FACE_DOWN=['push-up','pike','plank','side-plank','prone-w','snow-angel','reverse-sweep','bird-dog','st-glute'];
+const FACE_UP=['bw-bridge','single-bridge'];
+const NOSE_ANGLE=Math.atan2(6,11);
+function faceAngle(id){
+  if(FACE_LEFT.includes(id))return Math.PI;
+  if(FACE_DOWN.includes(id))return Math.PI/2;
+  if(FACE_UP.includes(id))return -Math.PI/2;
+  return 0;
+}
 
 function drawMovement(canvas,exercise,t,thumbnail=false){
   const id=exercise[0];
@@ -83,8 +97,8 @@ function drawMovement(canvas,exercise,t,thumbnail=false){
   bar(lerp(shoulder,hip,.40),lerp(shoulder,hip,.74),2,light);
   ctx.save();
   ctx.translate(...head);
-  ctx.rotate(Math.atan2(shoulder[1]-head[1],shoulder[0]-head[0])-Math.PI/2);
-  if(HORIZONTAL.includes(id)||id==='plank')ctx.scale(-1,1);
+  // Turn the head so the drawn nose lands on the given face direction.
+  ctx.rotate(faceAngle(id)-NOSE_ANGLE);
   circle([0,0],13,skin);
   limb([9,-1],[11,6],5,3,skin);
   limb([-5,-7],[6,-10],10,6,ink);
