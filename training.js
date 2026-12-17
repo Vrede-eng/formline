@@ -50,7 +50,12 @@ function joint([x,y],[endX,endY],length,side){
  return [x+dx/2-dy*bend,y+dy/2+dx*bend];
 }
 function poseAt(exercise,t){
- const id=exercise[0],a=exercise[6],b=exercise[7]||a;
+ const id=exercise[0];
+ // Exercises carry a kind field that stretches do not, so the two pose arrays sit
+ // at different indices. Find them by shape instead of by position: the old
+ // hard-coded index left every stretch frozen on a single pose.
+ const poses=exercise.filter(v=>Array.isArray(v)&&v.length===7&&v.every(p=>Array.isArray(p)&&p.length===2));
+ const a=poses[0],b=poses[1]||poses[0];
  const pts=a.map(([x,y],i)=>[x+(b[i][0]-x)*t,y+(b[i][1]-y)*t]);
  const extend=([x,y],length,angle)=>[x+length*Math.cos(angle),y+length*Math.sin(angle)];
  const support=[];

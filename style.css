@@ -299,9 +299,11 @@ body.playing {overflow:hidden}
 }
 .card-media {
   position:relative;flex:none;background:linear-gradient(#f3f7ff,#e7eefa);
-  display:grid;place-items:center;padding:6px 0;
+  display:grid;place-items:center;padding:6px 0;overflow:hidden;
 }
-.card-media canvas {width:100%;max-height:38vh;display:block}
+/* The canvas is sized to its own figure, so it keeps that shape and is capped
+   by height rather than stretched to the card's full width. */
+.card-media canvas {width:auto;max-width:100%;height:auto;max-height:38vh;display:block}
 .card-timer {
   position:absolute;inset:0;display:grid;place-content:center;justify-items:center;
   background:#0d1b33cc;color:#fff;backdrop-filter:blur(2px);

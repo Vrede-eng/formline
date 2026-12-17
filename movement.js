@@ -52,20 +52,28 @@ function drawMovement(canvas,exercise,t,thumbnail=false){
   }
   ctx.save();
   ctx.clearRect(0,0,canvas.width,canvas.height);
-  if(thumbnail){
-    const points=pts.concat(support.flat());
-    const xs=points.map(p=>p[0]),ys=points.map(p=>p[1]);
-    const cx=(Math.max(...xs)+Math.min(...xs))/2;
-    const top=Math.min(...ys)-16,bottom=Math.max(...ys)+9;
-    const scale=canvas.width/(Math.max(Math.max(...xs)-Math.min(...xs)+20,bottom-top)+20);
-    ctx.translate(canvas.width/2,canvas.height/2);
-    ctx.scale(scale,scale);
-    ctx.translate(-cx,-(top+bottom)/2);
-  }else{
-    ctx.scale(canvas.width/540,canvas.height/280);
+  // Fit the figure to the canvas. Scaling by canvas/540 alone left most figures
+  // using a third of the frame, so each movement is measured over its whole range
+  // and then fitted with a little breathing room at the edges.
+  const boxPoints=[];
+  for(const phase of [0,.25,.5,.75,1]){
+    const s=poseAt(exercise,phase);
+    boxPoints.push(...s.pts,...s.support.flat());
   }
-  // Floor line, and a chair only for the movements that use one.
-  bar([73,255],[467,255],1.4,'#cbd6e9');
+  // Props live in the same space, so they have to be inside the fit or the chair
+  // and the wall get cropped off the edge.
+  if(id==='chair-squat')boxPoints.push([300,214],[376,246]);
+  if(['wall-push','close-push','st-chest','st-calf'].includes(id))boxPoints.push([72,120],[81,260]);
+  const xs=boxPoints.map(p=>p[0]),ys=boxPoints.map(p=>p[1]);
+  const bx0=Math.min(...xs),bx1=Math.max(...xs),by0=Math.min(...ys),by1=Math.max(...ys);
+  const pad=14;
+  const fitX=canvas.width/(bx1-bx0+pad*2),fitY=canvas.height/(by1-by0+pad*2);
+  const scale=Math.min(fitX,fitY);
+  ctx.translate(canvas.width/2,canvas.height/2);
+  ctx.scale(scale,scale);
+  ctx.translate(-(bx0+bx1)/2,-(by0+by1)/2);
+  // Floor line, drawn across the whole visible width at the figure's floor.
+  bar([bx0-pad*2,255],[bx1+pad*2,255],1.4/scale,'#cbd6e9');
   if(id==='chair-squat'){
     ctx.fillStyle='#8ca2c7';ctx.fillRect(300,214,76,10);
     ctx.fillRect(306,224,8,32);ctx.fillRect(362,224,8,32);

@@ -103,6 +103,21 @@ function updateDaily(){
   rail.setAttribute('aria-valuenow',String(filled));
 }
 
+// Size a canvas to the shape of its figure, so a squat is tall and a plank is
+// wide instead of both being crammed into one landscape box.
+function shapeCanvas(ex){
+  const pts=[];
+  for(const phase of [0,.25,.5,.75,1]){
+    const s=poseAt(ex,phase);
+    pts.push(...s.pts,...s.support.flat());
+  }
+  const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);
+  const w=Math.max(...xs)-Math.min(...xs),h=Math.max(...ys)-Math.min(...ys);
+  const aspect=Math.min(1.9,Math.max(.55,w/h));
+  const width=1000;
+  return {width,height:Math.round(width/aspect)};
+}
+
 // Static preview cards on the Today screen
 function renderPreview(){
   $('exercises').innerHTML=exercisesFor(type).map(ex=>{
@@ -144,8 +159,9 @@ function cardMarkup(card,index){
   }
   if(card.kind==='stretch'){
     const [id,name,holdDue,cue,alt]=card.ex;
-    return '<div class="card stretch-card"><div class="card-media">'+
-      '<canvas aria-hidden="true" width="1080" height="560"></canvas>'+
+    const box=shapeCanvas(card.ex);
+    return '<div class="card stretch-card"><div class="card-media" style="aspect-ratio:'+box.width+'/'+box.height+'">'+
+      '<canvas aria-hidden="true" width="'+box.width+'" height="'+box.height+'"></canvas>'+
       '<div class="card-timer" hidden><strong>30</strong><span>sec</span></div>'+
       '</div><div class="card-body"><p class="eyebrow">Stretch · '+holdDue+'</p><h3>'+name+'</h3>'+
       '<p class="card-cue">'+cue+'</p>'+
@@ -156,8 +172,9 @@ function cardMarkup(card,index){
   const prev=lastSets(id)[card.setIndex];
   const prevText=prev?prev.amount+(kind==='hold'?' sec':' reps'):'First time';
   const field=kind==='hold'?'seconds':'reps';
-  return '<div class="card set-card"><div class="card-media">'+
-    '<canvas aria-hidden="true" width="1080" height="560"></canvas></div>'+
+  const box=shapeCanvas(card.ex);
+  return '<div class="card set-card"><div class="card-media" style="aspect-ratio:'+box.width+'/'+box.height+'">'+
+    '<canvas aria-hidden="true" width="'+box.width+'" height="'+box.height+'"></canvas></div>'+
     '<div class="card-body"><p class="eyebrow">'+(card.exIndex+1)+' of '+card.total+' · Set '+(card.setIndex+1)+' of 2</p>'+
     '<h3 id="card-title-'+index+'">'+name+'</h3>'+
     '<p class="card-cue">'+cue+'</p>'+
