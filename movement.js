@@ -43,7 +43,7 @@ function drawMovement(canvas,exercise,t,thumbnail=false){
     const xs=points.map(p=>p[0]),ys=points.map(p=>p[1]);
     const cx=(Math.max(...xs)+Math.min(...xs))/2;
     const top=Math.min(...ys)-16,bottom=Math.max(...ys)+9;
-    const scale=canvas.width/(Math.max(Math.max(...xs)-Math.min(...xs)+28,bottom-top)+35);
+    const scale=canvas.width/(Math.max(Math.max(...xs)-Math.min(...xs)+20,bottom-top)+20);
     ctx.translate(canvas.width/2,canvas.height/2);
     ctx.scale(scale,scale);
     ctx.translate(-cx,-(top+bottom)/2);

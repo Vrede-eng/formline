@@ -59,7 +59,26 @@ function poseAt(exercise,t){
  // silently straighten the joint out and stretch the drawn limb.
  const span=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
  const reach=(root,tip)=>Math.max(span(a[root],a[tip]),span(b[root],b[tip]))/2+1;
- if(['push-up','pike','wall-push','close-push'].includes(id))pts[2]=joint(pts[1],pts[3],reach(1,3),-1);
+ // Interpolating a joint in a straight line shortens its two bones, so the arm
+ // or leg visibly shrinks as the figure animates. Solving the joint at a fixed
+ // bone length instead keeps the limb the same size the whole way through.
+ const solve=(root,tip,guide,bone)=>{
+  const one=joint(pts[root],pts[tip],bone,1),other=joint(pts[root],pts[tip],bone,-1);
+  const pick=span(one,guide)<=span(other,guide)?one:other;
+  // A solved joint can swing just past the floor line on a figure already lying
+  // down. Keeping the drawn joint there is better than clipping the limb.
+  const inFrame=([x,y])=>x>=6&&x<=534&&y>=6&&y<=248;
+  return inFrame(pick)?pick:inFrame(guide)?guide:pick;
+ };
+ const boneOf=(root,tip)=>Math.max(span(a[root],a[tip]),span(b[root],b[tip]))/2;
+ // Elbows and knees are solved for every movement; the guide is the interpolated
+ // joint, so the limb keeps bending the way it was drawn.
+ if(!['prone-w','snow-angel','reverse-sweep'].includes(id)){
+  pts[2]=solve(1,3,pts[2],boneOf(1,3));
+ }
+ if(!['bird-dog','prone-w','snow-angel','reverse-sweep','st-glute'].includes(id)){
+  pts[5]=solve(4,6,pts[5],boneOf(4,6));
+ }
  if(['air-squat','good-morning','rev-lunge','chair-squat','split-squat'].includes(id))pts[5]=joint(pts[4],pts[6],reach(4,6),-1);
  if(['bw-bridge','single-bridge'].includes(id))pts[5]=joint(pts[4],pts[6],reach(4,6),-1);
  if(id==='rev-lunge'){
