@@ -134,6 +134,19 @@ function buildCards(){
   STRETCHES.forEach(st=>cards.push({kind:'stretch',ex:st}));
   cards.push({kind:'done'});
 }
+function poseBox(exercise){
+  const f=poseFrame(exercise);
+  return {w:f.maxX-f.minX,h:f.maxY-f.minY,aspect:(f.maxX-f.minX)/(f.maxY-f.minY)};
+}
+
+// The media frame takes the movement's own shape: a squat is a tall portrait,
+// a plank is a long landscape. Square-ish padding keeps small movements honest.
+function frameFor(exercise){
+  const aspect=Math.max(.62,Math.min(2.4,poseBox(exercise).aspect));
+  const height=Math.round(1000/aspect);
+  return {style:'aspect-ratio:'+aspect.toFixed(3),width:1000,height};
+}
+
 function cardMarkup(card,index){
   if(card.kind==='done'){
     return '<div class="card done-card"><div class="card-body">'+
@@ -144,8 +157,9 @@ function cardMarkup(card,index){
   }
   if(card.kind==='stretch'){
     const [id,name,holdDue,cue,alt]=card.ex;
-    return '<div class="card stretch-card"><div class="card-media">'+
-      '<canvas aria-hidden="true" width="1080" height="560"></canvas>'+
+    const fr=frameFor(card.ex);
+    return '<div class="card stretch-card"><div class="card-media" style="'+fr.style+'">'+
+      '<canvas aria-hidden="true" width="'+fr.width+'" height="'+fr.height+'"></canvas>'+
       '<div class="card-timer" hidden><strong>30</strong><span>sec</span></div>'+
       '</div><div class="card-body"><p class="eyebrow">Stretch · '+holdDue+'</p><h3>'+name+'</h3>'+
       '<p class="card-cue">'+cue+'</p>'+
@@ -156,8 +170,9 @@ function cardMarkup(card,index){
   const prev=lastSets(id)[card.setIndex];
   const prevText=prev?prev.amount+(kind==='hold'?' sec':' reps'):'First time';
   const field=kind==='hold'?'seconds':'reps';
-  return '<div class="card set-card"><div class="card-media">'+
-    '<canvas aria-hidden="true" width="1080" height="560"></canvas></div>'+
+  const fr=frameFor(card.ex);
+  return '<div class="card set-card"><div class="card-media" style="'+fr.style+'">'+
+    '<canvas aria-hidden="true" width="'+fr.width+'" height="'+fr.height+'"></canvas></div>'+
     '<div class="card-body"><p class="eyebrow">'+(card.exIndex+1)+' of '+card.total+' · Set '+(card.setIndex+1)+' of 2</p>'+
     '<h3 id="card-title-'+index+'">'+name+'</h3>'+
     '<p class="card-cue">'+cue+'</p>'+
